@@ -1,5 +1,5 @@
 name: docs-antora-oauth2.1
-title: The OAuth 2.1 Authorization Framework
+title: OAuth 2.1 授权框架
 version: '0.0.1'
 start_page: ROOT:index.adoc
 nav:

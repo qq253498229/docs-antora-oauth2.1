@@ -1,5 +1,5 @@
 site:
-  title: The OAuth 2.1 Authorization Framework
+  title: OAuth 2.1 授权框架
   start_page: docs-antora-oauth2.1::index.adoc
 content:
   sources:

@@ -2,33 +2,29 @@
 
 include::header.adoc[]
 
-== Abstract
+== 摘要
 
-The OAuth 2.1 authorization framework enables an application to obtain limited access to a protected resource, either on behalf of a resource owner by orchestrating an approval interaction between the resource owner and an authorization service, or by allowing the application to obtain access on its own behalf.
-This specification replaces and obsoletes the OAuth 2.0 Authorization Framework described in RFC 6749 and the Bearer Token Usage in RFC 6750.
+OAuth 2.1 授权框架使应用程序能够获得对受保护资源的有限访问权限，既可以代表资源所有者通过协调资源所有者与授权服务之间的批准交互来实现，也可以允许应用程序以自身名义获得访问权限。 本规范取代并废除了 RFC 6749 中描述的 OAuth 2.0 授权框架以及 RFC 6750 中的承载令牌使用。
 
-== Discussion Venues
+== 讨论场所
 
-This note is to be removed before publishing as an RFC.
+本说明在作为 RFC 发布之前应予删除。
 
-Discussion of this document takes place on the OAuth Working Group mailing list (oauth@ietf.org), which is archived at https://mailarchive.ietf.org/arch/browse/oauth/.
+关于本文档的讨论在 OAuth 工作组邮件列表（oauth@ietf.org）上进行，该邮件列表的存档可在 [https://mailarchive.ietf.org/arch/browse/oauth/](https://mailarchive.ietf.org/arch/browse/oauth/) 查看。
 
-Source for this draft and an issue tracker can be found at https://github.com/oauth-wg/oauth-v2-1.
+本草案的源代码和问题跟踪器可在 [https://github.com/oauth-wg/oauth-v2-1](https://github.com/oauth-wg/oauth-v2-1) 找到。
 
-== Status of This Memo
+== 本备忘录状态
 
-This Internet-Draft is submitted in full conformance with the provisions of BCP 78 and BCP 79.
+本互联网草案完全符合 BCP 78 和 BCP 79 的规定而提交。
 
-Internet-Drafts are working documents of the Internet Engineering Task Force (IETF).
-Note that other groups may also distribute working documents as Internet-Drafts.
-The list of current Internet-Drafts is at https://datatracker.ietf.org/drafts/current/.
+互联网草案是互联网工程任务组（IETF）的工作文件。请注意，其他组织也可能将工作文件以互联网草案的形式分发。当前互联网草案的列表可在 https://datatracker.ietf.org/drafts/current/ 查看。
 
-Internet-Drafts are draft documents valid for a maximum of six months and may be updated, replaced, or obsoleted by other documents at any time.
-It is inappropriate to use Internet-Drafts as reference material or to cite them other than as "work in progress."
+互联网草案是有效期最长为六个月的草案文件，随时可能被更新、替换或废止。将互联网草案用作参考材料或在“进行中的工作”之外引用是不合适的。
 
-This Internet-Draft will expire on 19 May 2025.
+本互联网草案将于 2025 年 5 月 19 日失效。
 
-== Copyright Notice
+== 版权说明
 
 Copyright (c) 2024 IETF Trust and the persons identified as the document authors.
 All rights reserved.
@@ -36,4 +32,3 @@ All rights reserved.
 This document is subject to BCP 78 and the IETF Trust's Legal Provisions Relating to IETF Documents (https://trustee.ietf.org/license-info) in effect on the date of publication of this document.
 Please review these documents carefully, as they describe your rights and restrictions with respect to this document.
 Code Components extracted from this document must include Revised BSD License text as described in Section 4.e of the Trust Legal Provisions and are provided without warranty as described in the Revised BSD License.
-
