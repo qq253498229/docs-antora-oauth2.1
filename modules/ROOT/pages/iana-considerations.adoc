@@ -1,0 +1,6 @@
+= IANA Considerations
+
+This document does not require any IANA actions.
+
+All referenced registries are defined by [RFC6749] and related documents that this work is based upon. No changes to those registries are required by this specification.
+
