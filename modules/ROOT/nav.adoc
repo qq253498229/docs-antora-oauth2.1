@@ -6,3 +6,4 @@
 * xref:extensibility.adoc[]
 * xref:security-considerations.adoc[]
 * xref:native-applications.adoc[]
+* xref:section-9.adoc[]
