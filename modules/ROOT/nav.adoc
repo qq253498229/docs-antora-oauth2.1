@@ -4,3 +4,4 @@
 * xref:grant-types.adoc[]
 * xref:resource-requests.adoc[]
 * xref:extensibility.adoc[]
+* xref:security-considerations.adoc[]

@@ -1,0 +1,394 @@
+= Security Considerations
+
+As a flexible and extensible framework, OAuth's security considerations depend on many factors.
+The following sections provide implementers with security guidelines focused on the three client profiles described in Section 2.1: web application, browser-based application, and native application.
+
+A comprehensive OAuth security model and analysis, as well as background for the protocol design, is provided by [RFC6819] and [I-D.ietf-oauth-security-topics].
+
+== Access Token Security Considerations
+
+=== Security Threats
+
+The following list presents several common threats against protocols utilizing some form of tokens.
+This list of threats is based on NIST Special Publication 800-63 [NIST800-63].
+
+==== Access token manufacture/modification
+
+An attacker may generate a bogus access token or modify the token contents (such as the authentication or attribute statements) of an existing token, causing the resource server to grant inappropriate access to the client.
+For example, an attacker may modify the token to extend the validity period; a malicious client may modify the assertion to gain access to information that they should not be able to view.
+
+==== Access token disclosure
+
+Access tokens may contain authentication and attribute statements that include sensitive information.
+
+==== Access token redirect
+
+An attacker uses an access token generated for consumption by one resource server to gain access to a different resource server that mistakenly believes the token to be for it.
+
+==== Access token replay
+
+An attacker attempts to use an access token that has already been used with that resource server in the past.
+
+=== Threat Mitigation
+
+A large range of threats can be mitigated by protecting the contents of the access token by using a digital signature.
+
+Alternatively, a bearer token can contain a reference to authorization information, rather than encoding the information directly.
+Using a reference may require an extra interaction between a resource server and authorization server to resolve the reference to the authorization information.
+The mechanics of such an interaction are not defined by this specification, but one such mechanism is defined in Token Introspection [RFC7662].
+
+This document does not specify the encoding or the contents of the access token; hence, detailed recommendations about the means of guaranteeing access token integrity protection are outside the scope of this specification.
+One example of an encoding and signing mechanism for access tokens is described in JSON Web Token Profile for Access Tokens [RFC9068].
+
+To deal with access token redirects, it is important for the authorization server to include the identity of the intended recipients (the audience), typically a single resource server (or a list of resource servers), in the token.
+Restricting the use of the token to a specific scope is also RECOMMENDED.
+
+If cookies are transmitted without TLS protection, any information contained in them is at risk of disclosure.
+Therefore, Bearer tokens MUST NOT be stored in cookies that can be sent in the clear, as any information in them is at risk of disclosure.
+See "HTTP State Management Mechanism" [RFC6265] for security considerations about cookies.
+
+In some deployments, including those utilizing load balancers, the TLS connection to the resource server terminates prior to the actual server that provides the resource.
+This could leave the token unprotected between the front-end server where the TLS connection terminates and the back-end server that provides the resource.
+In such deployments, sufficient measures MUST be employed to ensure confidentiality of the access token between the front-end and back-end servers; encryption of the token is one such possible measure.
+
+=== Summary of Recommendations
+
+==== Safeguard bearer tokens
+
+Client implementations MUST ensure that bearer tokens are not leaked to unintended parties, as they will be able to use them to gain access to protected resources.
+This is the primary security consideration when using bearer tokens and underlies all the more specific recommendations that follow.
+
+==== Validate TLS certificate chains
+
+The client MUST validate the TLS certificate chain when making requests to protected resources.
+Failing to do so may enable DNS hijacking attacks to steal the token and gain unintended access.
+
+==== Always use TLS (https)
+
+Clients MUST always use TLS (https) or equivalent transport security when making requests with bearer tokens.
+Failing to do so exposes the token to numerous attacks that could give attackers unintended access.
+
+==== Don't store bearer tokens in HTTP cookies
+
+Implementations MUST NOT store bearer tokens within cookies that can be sent in the clear (which is the default transmission mode for cookies).
+Implementations that do store bearer tokens in cookies MUST take precautions against cross-site request forgery.
+
+==== Issue short-lived bearer tokens
+
+Authorization servers SHOULD issue short-lived bearer tokens, particularly when issuing tokens to clients that run within a web browser or other environments where information leakage may occur.
+Using short-lived bearer tokens can reduce the impact of them being leaked.
+
+==== Issue scoped bearer tokens
+
+Authorization servers SHOULD issue bearer tokens that contain an audience restriction, scoping their use to the intended relying party or set of relying parties.
+
+==== Don't pass bearer tokens in page URLs
+
+Bearer tokens MUST NOT be passed in page URLs (for example, as query string parameters).
+Instead, bearer tokens SHOULD be passed in HTTP message headers or message bodies for which confidentiality measures are taken.
+Browsers, web servers, and other software may not adequately secure URLs in the browser history, web server logs, and other data structures.
+If bearer tokens are passed in page URLs, attackers might be able to steal them from the history data, logs, or other unsecured locations.
+
+=== Access Token Privilege Restriction
+
+The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case.
+This prevents clients from exceeding the privileges authorized by the resource owner.
+It also prevents users from exceeding their privileges authorized by the respective security policy.
+Privilege restrictions also help to reduce the impact of access token leakage.
+
+In particular, access tokens SHOULD be restricted to certain resource servers (audience restriction), preferably to a single resource server.
+To put this into effect, the authorization server associates the access token with certain resource servers and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular resource server.
+If not, the resource server MUST refuse to serve the respective request.
+Clients and authorization servers MAY utilize the parameters scope or resource as specified in this document and [RFC8707], respectively, to determine the resource server they want to access.
+
+Additionally, access tokens SHOULD be restricted to certain resources and actions on resource servers or resources.
+To put this into effect, the authorization server associates the access token with the respective resource and actions and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular action on the particular resource.
+If not, the resource server must refuse to serve the respective request.
+Clients and authorization servers MAY utilize the parameter scope and authorization_details as specified in [RFC9396] to determine those resources and/or actions.
+
+== Client Authentication
+
+Depending on the overall process of client registration and credential lifecycle management, this may affect the confidence an authorization server has in a particular client.
+
+For example, authentication of a dynamically registered client does not prove the identity of the client, it only ensures that repeated requests to the authorization server were made from the same client instance.
+Such clients may be limited in terms of which scopes they are allowed to request, or may have other limitations such as shorter token lifetimes.
+
+In contrast, if there is a registered application whose developer's identity was verified, who signed a contract and is issued a client secret that is only used in a secure backend service, the authorization server might allow this client to request more sensitive scopes or to be issued longer-lasting tokens.
+
+== Client Impersonation
+
+If a confidential client has its credentials stolen, a malicious client can impersonate the client and obtain access to protected resources.
+
+The authorization server SHOULD enforce explicit resource owner authentication and provide the resource owner with information about the client and the requested authorization scope and lifetime.
+It is up to the resource owner to review the information in the context of the current client and to authorize or deny the request.
+
+The authorization server SHOULD NOT process repeated authorization requests automatically (without active resource owner interaction) without authenticating the client or relying on other measures to ensure that the repeated request comes from the original client and not an impersonator.
+
+=== Impersonation of Native Apps
+
+As stated above, the authorization server SHOULD NOT process authorization requests automatically without user consent or interaction, except when the identity of the client can be assured.
+This includes the case where the user has previously approved an authorization request for a given client ID -- unless the identity of the client can be proven, the request SHOULD be processed as if no previous request had been approved.
+
+Measures such as claimed https scheme redirects MAY be accepted by authorization servers as identity proof.
+Some operating systems may offer alternative platform-specific identity features that MAY be accepted, as appropriate.
+
+=== Access Token Privilege Restriction
+
+The client SHOULD request access tokens with the minimal scope necessary.
+The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with fewer scopes than requested.
+
+The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case.
+This prevents clients from exceeding the privileges authorized by the resource owner.
+It also prevents users from exceeding their privileges authorized by the respective security policy.
+Privilege restrictions also help to reduce the impact of access token leakage.
+
+In particular, access tokens SHOULD be restricted to certain resource servers (audience restriction), preferably to a single resource server.
+To put this into effect, the authorization server associates the access token with certain resource servers and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular resource server.
+If not, the resource server MUST refuse to serve the respective request.
+Clients and authorization servers MAY utilize the parameters scope or resource as specified in [RFC8707], respectively, to determine the resource server they want to access.
+
+== Client Impersonating Resource Owner
+
+Resource servers may make access control decisions based on the identity of a resource owner for which an access token was issued, or based on the identity of a client in the client credentials grant.
+If both options are possible, depending on the details of the implementation, a client's identity may be mistaken for the identity of a resource owner.
+For example, if a client is able to choose its own client_id during registration with the authorization server, a malicious client may set it to a value identifying an end user (e.g., a sub value if OpenID Connect is used).
+If the resource server cannot properly distinguish between access tokens issued to clients and access tokens issued to end users, the client may then be able to access resource of the end user.
+
+If the authorization server has a common namespace for client IDs and user identifiers, causing the resource server to be unable to distinguish an access token authorized by a resource owner from an access token authorized by a client itself, authorization servers SHOULD NOT allow clients to influence their client_id or any other Claim if that can cause confusion with a genuine resource owner.
+Where this cannot be avoided, authorization servers MUST provide other means for the resource server to distinguish between the two types of access tokens.
+
+== Authorization Code Security Considerations
+
+=== Authorization Code Injection
+
+Authorization code injection is an attack where the client receives an authorization code from the attacker in its redirect URI instead of the authorization code from the legitimate authorization server.
+Without protections in place, there is no mechanism by which the client can know that the attack has taken place.
+Authorization code injection can lead to both the attacker obtaining access to a victim's account, as well as a victim accidentally gaining access to the attacker's account.
+
+=== Countermeasures
+
+To prevent injection of authorization codes into the client, using code_challenge and code_verifier is REQUIRED for clients, and authorization servers MUST enforce their use, unless both of the following criteria are met:
+
+* The client is a confidential client.
+
+* In the specific deployment and the specific request, there is reasonable assurance by the authorization server that the client implements the OpenID Connect nonce mechanism properly.
+
+In this case, using and enforcing code_challenge and code_verifier is still RECOMMENDED.
+
+The code_challenge or OpenID Connect nonce value MUST be transaction-specific and securely bound to the client and the user agent in which the transaction was started.
+If a transaction leads to an error, fresh values for code_challenge or nonce MUST be chosen.
+
+Relying on the client to validate the OpenID Connect nonce parameter means the authorization server has no way to confirm that the client has actually protected itself against authorization code injection attacks.
+If an attacker is able to inject an authorization code into a client, the client would still exchange the injected authorization code and obtain tokens, and would only later reject the ID token after validating the nonce and seeing that it doesn't match.
+In contrast, the authorization server enforcing the code_challenge and code_verifier parameters provides a higher security outcome, since the authorization server is able to recognize the authorization code injection attack pre-emtpively and avoid issuing any tokens in the first place.
+
+Historic note: Although PKCE [RFC7636] (where the code_challenge and code_verifier parameters were created) was originally designed as a mechanism to protect native apps from authorization code exfiltration attacks, all kinds of OAuth clients, including web applications and other confidential clients, are susceptible to authorziation code injection attacks, which are solved by the code_challenge and code_verifier mechanism.
+
+=== Reuse of Authorization Codes
+
+Several types of attacks are possible if authorization codes are able to be used more than once.
+
+As described in Section 4.1.3, the authorization server must reject a token request and revoke any issued tokens when receiving a second valid request with an authorization code that has already been used to issue an access token.
+If an attacker is able to exfiltrate an authorization code and use it before the legitimate client, the attacker will obtain the access token and the legitimate client will not.
+Revoking any issued tokens means the attacker's tokens will then be revoked, stopping the attack from proceeding any further.
+
+However, the authorization server should only revoke issued tokens if the request containing the authorization code is also valid, including any other parameters such as the code_verifier and client authentication.
+The authorization server SHOULD NOT revoke any issued tokens when receiving a replayed authorization code that contains invalid parameters.
+If it were to do so, this would create a denial of service opportunity for an attacker who is able to obtain an authorization code but unable to obtain the client authentication or code_verifier by sending an invalid authorization code request before the legitimate client and thereby revoking the legitimate client's tokens once it makes the valid request.
+
+=== HTTP 307 Redirect
+
+An authorization server which redirects a request that potentially contains user credentials MUST NOT use the 307 status code (Section 15.4.8 of [RFC9110]) for redirection.
+If an HTTP redirection (and not, for example, JavaScript) is used for such a request, AS SHOULD use the status code 303 ("See Other").
+
+At the authorization endpoint, a typical protocol flow is that the AS prompts the user to enter their credentials in a form that is then submitted (using the POST method) back to the authorization server.
+The AS checks the credentials and, if successful, redirects the user agent to the client's redirect URI.
+
+If the status code 307 were used for redirection, the user agent would send the user credentials via a POST request to the client.
+
+This discloses the sensitive credentials to the client.
+If the client is malicious, it can use the credentials to impersonate the user at the AS.
+
+The behavior might be unexpected for developers, but is defined in Section 15.4.8 of [RFC9110].
+This status code does not require the user agent to rewrite the POST request to a GET request and thereby drop the form data in the POST request content.
+
+In HTTP [RFC9110], only the status code 303 unambigiously enforces rewriting the HTTP POST request to an HTTP GET request.
+For all other status codes, including the popular 302, user agents can opt not to rewrite POST to GET requests and therefore reveal the user credentials to the client.
+(In practice, however, most user agents will only show this behaviour for 307 redirects.)
+
+== Ensuring Endpoint Authenticity
+
+The risk related to man-in-the-middle attacks is mitigated by the mandatory use of channel security mechanisms such as [RFC8446] for communicating with the Authorization and Token Endpoints.
+See Section 1.5 for further details.
+
+== Credentials-Guessing Attacks
+
+The authorization server MUST prevent attackers from guessing access tokens, authorization codes, refresh tokens, resource owner passwords, and client credentials.
+
+The probability of an attacker guessing generated tokens (and other credentials not intended for handling by end users) MUST be less than or equal to 2^(-128) and SHOULD be less than or equal to 2^(-160).
+
+The authorization server MUST utilize other means to protect credentials intended for end-user usage.
+
+== Phishing Attacks
+
+Wide deployment of this and similar protocols may cause end users to become inured to the practice of being redirected to websites where they are asked to enter their passwords.
+If end users are not careful to verify the authenticity of these websites before entering their credentials, it will be possible for attackers to exploit this practice to steal resource owners' passwords.
+
+Service providers should attempt to educate end users about the risks phishing attacks pose and should provide mechanisms that make it easy for end users to confirm the authenticity of their sites.
+Client developers should consider the security implications of how they interact with the user agent (e.g., external, embedded), and the ability of the end user to verify the authenticity of the authorization server.
+
+See Section 1.5 for further details on mitigating the risk of phishing attacks.
+
+== Cross-Site Request Forgery
+
+An attacker might attempt to inject a request to the redirect URI of the legitimate client on the victim's device, e.g., to cause the client to access resources under the attacker's control.
+This is a variant of an attack known as Cross-Site Request Forgery (CSRF).
+
+The traditional countermeasure is that clients pass a random value, also known as a CSRF Token, in the state parameter that links the request to the redirect URI to the user agent session as described.
+This countermeasure is described in detail in [RFC6819], Section 5.3.5. The same protection is provided by the code_verifier parameter or the OpenID Connect nonce value.
+
+When using code_verifier instead of state or nonce for CSRF protection, it is important to note that:
+
+* Clients MUST ensure that the AS supports the code_challenge_method intended to be used by the client.
+If an authorization server does not support the requested method, state or nonce MUST be used for CSRF protection instead.
+
+* If state is used for carrying application state, and integrity of its contents is a concern, clients MUST protect state against tampering and swapping.
+This can be achieved by binding the contents of state to the browser session and/or signed/encrypted state values [I-D.bradley-oauth-jwt-encoded-state].
+
+AS therefore MUST provide a way to detect their supported code challenge methods either via AS metadata according to [RFC8414] or provide a deployment-specific way to ensure or determine support.
+
+== Clickjacking
+
+As described in Section 4.4.1.9 of [RFC6819], the authorization request is susceptible to clickjacking attacks, also called user interface redressing.
+In such an attack, an attacker embeds the authorization endpoint user interface in an innocuous context.
+A user believing to interact with that context, for example, clicking on buttons, inadvertently interacts with the authorization endpoint user interface instead.
+The opposite can be achieved as well: A user believing to interact with the authorization endpoint might inadvertently type a password into an attacker-provided input field overlaid over the original user interface.
+Clickjacking attacks can be designed such that users can hardly notice the attack, for example using almost invisible iframes overlaid on top of other elements.
+
+An attacker can use this vector to obtain the user's authentication credentials, change the scope of access granted to the client, and potentially access the user's resources.
+
+Authorization servers MUST prevent clickjacking attacks.
+Multiple countermeasures are described in [RFC6819], including the use of the X-Frame-Options HTTP response header field and frame-busting JavaScript.
+In addition to those, authorization servers SHOULD also use Content Security Policy (CSP) level 2 [CSP-2] or greater.
+
+To be effective, CSP must be used on the authorization endpoint and, if applicable, other endpoints used to authenticate the user and authorize the client (e.g., the device authorization endpoint, login pages, error pages, etc.).
+This prevents framing by unauthorized origins in user agents that support CSP.
+The client MAY permit being framed by some other origin than the one used in its redirection endpoint.
+For this reason, authorization servers SHOULD allow administrators to configure allowed origins for particular clients and/or for clients to register these dynamically.
+
+Using CSP allows authorization servers to specify multiple origins in a single response header field and to constrain these using flexible patterns (see [CSP-2] for details).
+Level 2 of this standard provides a robust mechanism for protecting against clickjacking by using policies that restrict the origin of frames (using frame-ancestors) together with those that restrict the sources of scripts allowed to execute on an HTML page (by using script-src).
+A non-normative example of such a policy is shown in the following listing:
+
+----
+HTTP/1.1 200 OK
+Content-Security-Policy: frame-ancestors https://ext.example.org:8000
+Content-Security-Policy: script-src 'self'
+X-Frame-Options: ALLOW-FROM https://ext.example.org:8000
+...
+----
+
+Because some user agents do not support [CSP-2], this technique SHOULD be combined with others, including those described in [RFC6819], unless such legacy user agents are explicitly unsupported by the authorization server.
+Even in such cases, additional countermeasures SHOULD still be employed.
+
+== Code Injection and Input Validation
+
+A code injection attack occurs when an input or otherwise external variable is used by an application unsanitized and causes modification to the application logic.
+This may allow an attacker to gain access to the application device or its data, cause denial of service, or introduce a wide range of malicious side-effects.
+
+The authorization server and client MUST sanitize (and validate when possible) any value received -- in particular, the value of the state and redirect_uri parameters.
+
+== Open Redirection
+
+An open redirector is an endpoint that forwards a user's browser to an arbitrary URI obtained from a query parameter.
+Such endpoints are sometimes implemented, for example, to show a message before a user is then redirected to an external website, or to redirect users back to a URL they were intending to visit before being interrupted, e.g., by a login prompt.
+
+The following attacks can occur when an AS or client has an open redirector.
+
+=== Client as Open Redirector
+
+Clients MUST NOT expose open redirectors.
+Attackers may use open redirectors to produce URLs pointing to the client and utilize them to exfiltrate authorization codes, as described in Section 4.1.1 of [I-D.ietf-oauth-security-topics].
+Another abuse case is to produce URLs that appear to point to the client.
+This might trick users into trusting the URL and follow it in their browser.
+This can be abused for phishing.
+
+In order to prevent open redirection, clients should only redirect if the target URLs are whitelisted or if the origin and integrity of a request can be authenticated.
+Countermeasures against open redirection are described by OWASP [owasp_redir].
+
+=== Authorization Server as Open Redirector
+
+Just as with clients, attackers could try to utilize a user's trust in the authorization server (and its URL in particular) for performing phishing attacks.
+OAuth authorization servers regularly redirect users to other web sites (the clients), but must do so in a safe way.
+
+Section 4.1.2.1 already prevents open redirects by stating that the AS MUST NOT automatically redirect the user agent in case of an invalid combination of client_id and redirect_uri.
+
+However, an attacker could also utilize a correctly registered redirect URI to perform phishing attacks.
+The attacker could, for example, register a client via dynamic client registration [RFC7591] and execute one of the following attacks:
+
+. Intentionally send an erroneous authorization request, e.g., by using an invalid scope value, thus instructing the AS to redirect the user-agent to its phishing site.
+. Intentionally send a valid authorization request with client_id and redirect_uri controlled by the attacker.
+After the user authenticates, the AS prompts the user to provide consent to the request.
+If the user notices an issue with the request and declines the request, the AS still redirects the user agent to the phishing site.
+In this case, the user agent will be redirected to the phishing site regardless of the action taken by the user.
+. Intentionally send a valid silent authentication request (prompt=none) with client_id and redirect_uri controlled by the attacker.
+In this case, the AS will automatically redirect the user agent to the phishing site.
+
+The AS MUST take precautions to prevent these threats.
+The AS MUST always authenticate the user first and, with the exception of the silent authentication use case, prompt the user for credentials when needed, before redirecting the user.
+Based on its risk assessment, the AS needs to decide whether it can trust the redirect URI or not.
+It could take into account URI analytics done internally or through some external service to evaluate the credibility and trustworthiness content behind the URI, and the source of the redirect URI and other client data.
+
+The AS SHOULD only automatically redirect the user agent if it trusts the redirect URI.
+If the URI is not trusted, the AS MAY inform the user and rely on the user to make the correct decision.
+
+== Authorization Server Mix-Up Mitigation
+
+Mix-up is an attack on scenarios where an OAuth client interacts with two or more authorization servers and at least one authorization server is under the control of the attacker.
+This can be the case, for example, if the attacker uses dynamic registration to register the client at his own authorization server or if an authorization server becomes compromised.
+
+When an OAuth client can only interact with one authorization server, a mix-up defense is not required.
+In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks.
+Two different methods are discussed in the following.
+
+For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to, bind this information to the user agent, and check that the authorization response was received from the correct issuer.
+Clients MUST ensure that the subsequent access token request, if applicable, is sent to the same issuer.
+The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow.
+If an issuer identifier is not available, for example, if neither OAuth metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] are used, a different unique identifier for this tuple or the tuple itself can be used instead.
+For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following.
+
+Note: Just storing the authorization server URL is not sufficient to identify mix-up attacks.
+An attacker might declare an uncompromised AS's authorization endpoint URL as "their" AS URL, but declare a token endpoint under their own control.
+
+See Section 4.4 of [I-D.ietf-oauth-security-topics] for a detailed description of several types of mix-up attacks.
+
+=== Mix-Up Defense via Issuer Identification
+
+This defense requires that the authorization server sends his issuer identifier in the authorization response to the client.
+When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier.
+If there is a mismatch, the client MUST abort the interaction.
+
+There are different ways this issuer identifier can be transported to the client:
+
+* The issuer information can be transported, for example, via an optional response parameter iss (see Section 4.1.2).
+
+* When OpenID Connect is used and an ID Token is returned in the authorization response, the client can evaluate the iss claim in the ID Token.
+
+In both cases, the iss value MUST be evaluated according to [RFC9207].
+
+While this defense may require using an additional parameter to transport the issuer information, it is a robust and relatively simple defense against mix-up.
+
+=== Mix-Up Defense via Distinct Redirect URIs
+
+For this defense, clients MUST use a distinct redirect URI for each issuer they interact with.
+
+Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirect URI for the issuer to the URI where the authorization response was received on.
+If there is a mismatch, the client MUST abort the flow.
+
+While this defense builds upon existing OAuth functionality, it cannot be used in scenarios where clients only register once for the use of many different issuers (as in some open banking schemes) and due to the tight integration with the client registration, it is harder to deploy automatically.
+
+Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the "honest" AS using the redirect URI that the client assigned to the attacker's AS.
+The attacker could then run the attack as described above, replacing the client ID with the client ID of his newly created client.
+
+This defense SHOULD therefore only be used if other options are not available.
+
