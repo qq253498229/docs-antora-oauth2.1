@@ -16,3 +16,4 @@
 * xref:appendix-d.adoc[Appendix D]
 * xref:appendix-e.adoc[Appendix E]
 * xref:appendix-f.adoc[Appendix F]
+* xref:authors-addresses.adoc[]
