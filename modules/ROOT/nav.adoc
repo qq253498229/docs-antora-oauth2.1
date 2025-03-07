@@ -10,4 +10,5 @@
 * xref:differences-from-oauth-20.adoc[]
 * xref:iana-considerations.adoc[]
 * xref:references.adoc[]
-* xref:appendix-a.adoc[]
+* xref:appendix-a.adoc[Appendix A]
+* xref:appendix-b.adoc[Appendix B]
