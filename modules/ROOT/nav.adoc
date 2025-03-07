@@ -7,3 +7,4 @@
 * xref:security-considerations.adoc[]
 * xref:native-applications.adoc[]
 * xref:section-9.adoc[]
+* xref:differences-from-oauth-20.adoc[]
