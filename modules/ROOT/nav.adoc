@@ -12,3 +12,4 @@
 * xref:references.adoc[]
 * xref:appendix-a.adoc[Appendix A]
 * xref:appendix-b.adoc[Appendix B]
+* xref:appendix-c.adoc[Appendix C]
