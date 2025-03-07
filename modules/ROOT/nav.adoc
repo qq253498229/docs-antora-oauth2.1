@@ -2,3 +2,4 @@
 * xref:client-registration.adoc[]
 * xref:protocol-endpoints.adoc[]
 * xref:grant-types.adoc[]
+* xref:resource-requests.adoc[]
