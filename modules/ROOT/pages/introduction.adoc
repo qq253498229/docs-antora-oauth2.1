@@ -1,0 +1,350 @@
+= Introduction
+
+OAuth introduces an authorization layer to the client-server authentication model by separating the role of the client from that of the resource owner.
+In OAuth, the client requests access to resources controlled by the resource owner and hosted by the resource server.
+Instead of using the resource owner's credentials to access protected resources, the client obtains an access token - a credential representing a specific set of access attributes such as scope and lifetime.
+Access tokens are issued to clients by an authorization server with the approval of the resource owner.
+The client uses the access token to access the protected resources hosted by the resource server.
+
+In the older, more limited client-server authentication model, the client requests an access-restricted resource (protected resource) on the server by authenticating to the server using the resource owner's credentials.
+In order to provide applications access to restricted resources, the resource owner shares their credentials with the application.
+This creates several problems and limitations:
+
+* Applications are required to store the resource owner's credentials for future use, typically a password in clear-text.
+
+* Servers are required to support password authentication, despite the security weaknesses inherent in passwords.
+
+* Applications gain overly broad access to the resource owner's protected resources, leaving resource owners without any ability to restrict duration or access to a limited subset of resources.
+
+* Resource owners often reuse passwords with other unrelated services, despite best security practices.
+This password reuse means a vulnerability or exposure in one service may have security implications in completely unrelated services.
+
+* Resource owners cannot revoke access to an individual application without revoking access to all third parties, and must do so by changing their password.
+
+* Compromise of any application results in compromise of the end-user's password and all of the data protected by that password.
+
+With OAuth, an end user (resource owner) can grant a printing service (client) access to their protected photos stored at a photo- sharing service (resource server), without sharing their username and password with the printing service.
+Instead, they authenticate directly with a server trusted by the photo-sharing service (authorization server), which issues the printing service delegation- specific credentials (access token).
+
+This separation of concerns also provides the ability to use more advanced user authentication methods such as multi-factor authentication and even passwordless authentication, without any modification to the applications.
+With all user authentication logic handled by the authorization server, applications don't need to be concerned with the specifics of implementing any particular authentication mechanism.
+This provides the ability for the authorization server to manage the user authentication policies and even change them in the future without coordinating the changes with applications.
+
+The authorization layer can also simplify how a resource server determines if a request is authorized.
+Traditionally, after authenticating the client, each resource server would evaluate policies to compute if the client is authorized on each API call.
+In a distributed system, the policies need to be synchronized to all the resource servers, or the resource server must call a central policy server to process each request.
+In OAuth, evaluation of the policies is performed only when a new access token is created by the authorization server.
+If the authorized access is represented in the access token, the resource server no longer needs to evaluate the policies, and only needs to validate the access token.
+This simplification applies when the application is acting on behalf of a resource owner, or on behalf of itself.
+
+OAuth is an authorization protocol, and is not an authentication protocol.
+The access token represents the authorization granted to the client.
+It is a common practice for the client to present the access token to a proprietary API which returns a user identifier for the resource owner, and then using the result of the API as a proxy for authenticating the user.
+This practice is not part of the OAuth standard or security considerations, and may not have been considered by the resource owner.
+Implementors should carefully consult the documentation of the resource server before adopting this practice.
+
+This specification is designed for use with HTTP [RFC9110].
+The use of OAuth over any protocol other than HTTP is out of scope.
+
+Since the publication of the OAuth 2.0 Authorization Framework [RFC6749] in October 2012, it has been updated by OAuth 2.0 for Native Apps [RFC8252], OAuth Security Best Current Practice [I-D.ietf-oauth-security-topics], and OAuth 2.0 for Browser-Based Apps [I-D.ietf-oauth-browser-based-apps].
+The OAuth 2.0 Authorization Framework: Bearer Token Usage [RFC6750] has also been updated with [I-D.ietf-oauth-security-topics].
+This Standards Track specification consolidates the information in all of these documents and removes features that have been found to be insecure in [I-D.ietf-oauth-security-topics].
+
+== Roles
+
+OAuth defines four roles:
+
+*"resource owner"*::
+An entity capable of granting access to a protected resource.
+When the resource owner is a person, it is referred to as an end user.
+This is sometimes abbreviated as "RO".
+
+*"resource server"*::
+The server hosting the protected resources, capable of accepting and responding to protected resource requests using access tokens.
+The resource server is often accessible via an API.
+This is sometimes abbreviated as "RS".
+
+*"client"*::
+An application making protected resource requests on behalf of the resource owner and with its authorization.
+The term "client" does not imply any particular implementation characteristics (e.g., whether the application executes on a server, a desktop, or other devices).
+
+*"authorization server"*::
+The server issuing access tokens to the client after successfully authenticating the resource owner and obtaining authorization.
+This is sometimes abbreviated as "AS".
+
+Most of this specification defines the interaction between the client and the authorization server, as well as between the client and resource server.
+
+The interaction between the authorization server and resource server is beyond the scope of this specification, however several extensions have been defined to provide an option for interoperability between resource servers and authorization servers.
+The authorization server may be the same server as the resource server or a separate entity.
+A single authorization server may issue access tokens accepted by multiple resource servers.
+
+The interaction between the resource owner and authorization server (e.g. how the end user authenticates themselves at the authorization server) is also out of scope of this specification, with some exceptions, such as security considerations around prompting the end user for consent.
+
+When the resource owner is the end user, the user will interact with the client.
+When the client is a web-based application, the user will interact with the client through a user agent (as described in Section 3.5 of [RFC9110]).
+When the client is a native application, the user will interact with the client directly through the operating system.
+See Section 2.1 for further details.
+
+== Protocol Flow
+
+.Figure 1: Abstract Protocol Flow
+----
++--------+                               +---------------+
+|        |--(1)- Authorization Request ->|   Resource    |
+|        |                               |     Owner     |
+|        |<-(2)-- Authorization Grant ---|               |
+|        |                               +---------------+
+|        |
+|        |                               +---------------+
+|        |--(3)-- Authorization Grant -->| Authorization |
+| Client |                               |     Server    |
+|        |<-(4)----- Access Token -------|               |
+|        |                               +---------------+
+|        |
+|        |                               +---------------+
+|        |--(5)----- Access Token ------>|    Resource   |
+|        |                               |     Server    |
+|        |<-(6)--- Protected Resource ---|               |
++--------+                               +---------------+
+----
+
+The abstract OAuth 2.1 flow illustrated in Figure 1 describes the interaction between the four roles and includes the following steps:
+
+. The client requests authorization from the resource owner.
+The authorization request can be made directly to the resource owner (as shown), or preferably indirectly via the authorization server as an intermediary.
+
+. The client receives an authorization grant, which is a credential representing the resource owner's authorization, expressed using one of the authorization grant types defined in this specification or using an extension grant type.
+The authorization grant type depends on the method used by the client to request authorization and the types supported by the authorization server.
+
+. The client requests an access token by authenticating with the authorization server and presenting the authorization grant.
+
+. The authorization server authenticates the client and validates the authorization grant, and if valid, issues an access token.
+
+. The client requests the protected resource from the resource server and authenticates by presenting the access token.
+
+. The resource server validates the access token, and if valid, serves the request.
+
+The preferred method for the client to obtain an authorization grant from the resource owner (depicted in steps (1) and (2)) is to use the authorization server as an intermediary, which is illustrated in Figure 3 in Section 4.1.
+
+== Authorization Grant
+
+An authorization grant represents the resource owner's authorization (to access its protected resources) used by the client to obtain an access token.
+This specification defines three grant types -- authorization code, refresh token, and client credentials -- as well as an extensibility mechanism for defining additional types.
+
+=== Authorization Code
+
+An authorization code is a temporary credential used to obtain an access token.
+Instead of the client requesting authorization directly from the resource owner, the client directs the resource owner to an authorization server (via its user agent) which in turn directs the resource owner back to the client with the authorization code.
+The client can then exchange the authorization code for an access token.
+
+Before directing the resource owner back to the client with the authorization code, the authorization server authenticates the resource owner, and may request the resource owner's consent or otherwise inform them of the client's request.
+Because the resource owner only authenticates with the authorization server, the resource owner's credentials are never shared with the client, and the client does not need to have knowledge of any additional authentication steps such as multi-factor authentication or delegated accounts.
+
+The authorization code provides a few important security benefits, such as the ability to authenticate the client, as well as the transmission of the access token directly to the client without passing it through the resource owner's user agent and potentially exposing it to others, including the resource owner.
+
+=== Refresh Token
+
+Refresh tokens are credentials used to obtain access tokens.
+Refresh tokens may be issued to the client by the authorization server and are used to obtain a new access token when the current access token becomes invalid or expires, or to obtain additional access tokens with identical or narrower scope (access tokens may have a shorter lifetime and fewer privileges than authorized by the resource owner).
+Issuing a refresh token is optional at the discretion of the authorization server, and may be issued based on properties of the client, properties of the request, policies within the authorization server, or any other criteria.
+If the authorization server issues a refresh token, it is included when issuing an access token (i.e., step (2) in Figure 2).
+
+A refresh token is a string representing the authorization granted to the client by the resource owner.
+The string is considered opaque to the client.
+The refresh token may be an identifier used to retrieve the authorization information or may encode this information into the string itself.
+Unlike access tokens, refresh tokens are intended for use only with authorization servers and are never sent to resource servers.
+
+.Figure 2: Refreshing an Expired Access Token
+----
++--------+                                           +---------------+
+|        |--(1)------- Authorization Grant --------->|               |
+|        |                                           |               |
+|        |<-(2)----------- Access Token -------------|               |
+|        |               & Refresh Token             |               |
+|        |                                           |               |
+|        |                            +----------+   |               |
+|        |--(3)---- Access Token ---->|          |   |               |
+|        |                            |          |   |               |
+|        |<-(4)- Protected Resource --| Resource |   | Authorization |
+| Client |                            |  Server  |   |     Server    |
+|        |--(5)---- Access Token ---->|          |   |               |
+|        |                            |          |   |               |
+|        |<-(6)- Invalid Token Error -|          |   |               |
+|        |                            +----------+   |               |
+|        |                                           |               |
+|        |--(7)----------- Refresh Token ----------->|               |
+|        |                                           |               |
+|        |<-(8)----------- Access Token -------------|               |
++--------+           & Optional Refresh Token        +---------------+
+----
+
+The flow illustrated in Figure 2 includes the following steps:
+
+. The client requests an access token by authenticating with the authorization server and presenting an authorization grant.
+
+. The authorization server authenticates the client and validates the authorization grant, and if valid, issues an access token and optionally a refresh token.
+
+. The client makes a protected resource request to the resource server by presenting the access token.
+
+. The resource server validates the access token, and if valid, serves the request.
+
+. Steps (3) and (4) repeat until the access token expires.
+If the client knows the access token expired, it skips to step (7); otherwise, it makes another protected resource request.
+
+. Since the access token is invalid, the resource server returns an invalid token error.
+
+. The client requests a new access token by presenting the refresh token and providing client authentication if it has been issued credentials.
+The client authentication requirements are based on the client type and on the authorization server policies.
+
+. The authorization server authenticates the client and validates the refresh token, and if valid, issues a new access token (and, optionally, a new refresh token).
+
+=== Client Credentials
+
+The client credentials or other forms of client authentication (e.g., a private key used to sign a JWT, as described in [RFC7523]) can be used as an authorization grant when the authorization scope is limited to the protected resources under the control of the client, or to protected resources previously arranged with the authorization server.
+Client credentials are used when the client is requesting access to protected resources based on an authorization previously arranged with the authorization server.
+
+== Access Token
+
+Access tokens are credentials used to access protected resources.
+An access token is a string representing an authorization issued to the client.
+
+The string is considered opaque to the client, even if it has a structure.
+The client MUST NOT expect to be able to parse the access token value.
+The authorization server is not required to use a consistent access token encoding or format other than what is expected by the resource server.
+
+Access tokens represent specific scopes and durations of access, granted by the resource owner, and enforced by the resource server and authorization server.
+
+Depending on the authorization server implementation, the token string may be used by the resource server to retrieve the authorization information, or the token may self-contain the authorization information in a verifiable manner (i.e., a token string consisting of a signed data payload).
+One example of a token retrieval mechanism is Token Introspection [RFC7662], in which the RS calls an endpoint on the AS to validate the token presented by the client.
+One example of a structured token format is JWT Profile for Access Tokens [RFC9068], a method of encoding and signing access token data as a JSON Web Token [RFC7519].
+
+Additional authentication credentials, which are beyond the scope of this specification, may be required in order for the client to use an access token.
+This is typically referred to as a sender-constrained access token, such as DPoP [RFC9449] and Mutual TLS Certificate-Bound Access Tokens [RFC8705].
+
+The access token provides an abstraction layer, replacing different authorization constructs (e.g., username and password) with a single token understood by the resource server.
+This abstraction enables issuing access tokens more restrictive than the authorization grant used to obtain them, as well as removing the resource server's need to understand a wide range of authentication methods.
+
+Access tokens can have different formats, structures, and methods of utilization (e.g., cryptographic properties) based on the resource server security requirements.
+Access token attributes and the methods used to access protected resources may be extended beyond what is described in this specification.
+
+Access tokens (as well as any confidential access token attributes) MUST be kept confidential in transit and storage, and only shared among the authorization server, the resource servers the access token is valid for, and the client to which the access token is issued.
+
+The authorization server MUST ensure that access tokens cannot be generated, modified, or guessed to produce valid access tokens by unauthorized parties.
+
+=== Access Token Scope
+
+Access tokens are intended to be issued to clients with less privileges than the user granting the access has.
+This is known as a limited "scope" access token.
+The authorization server and resource server can use this scope mechanism to limit what types of resources or level of access a particular client can have.
+
+For example, a client may only need "read" access to a user's resources, but doesn't need to update resources, so the client can request the read-only scope defined by the authorization server, and obtain an access token that cannot be used to update resources.
+This requires coordination between the authorization server, resource server, and client.
+The authorization server provides the client the ability to request specific scopes, and associates those scopes with the access token issued to the client.
+The resource server is then responsible for enforcing scopes when presented with a limited-scope access token.
+
+OAuth does not define any scope values, instead scopes are defined by the authorization server or by extensions or profiles of OAuth.
+One such extension that defines scopes is [OpenID], which defines a set of scopes that provide granular access to a user's profile information.
+It is recommended to avoid defining custom scopes that conflict with scopes from known extensions.
+
+To request a limited-scope access token, the client uses the scope request parameter at the authorization or token endpoints, depending on the grant type used.
+In turn, the authorization server uses the scope response parameter to inform the client of the scope of the access token issued.
+
+The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings.
+The strings are defined by the authorization server.
+If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope.
+
+----
+    scope       = scope-token *( SP scope-token )
+    scope-token = 1*( %x21 / %x23-5B / %x5D-7E )
+----
+
+The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions.
+If the issued access token scope is different from the one requested by the client, the authorization server MUST include the scope response parameter in the token response (Section 3.2.3) to inform the client of the actual scope granted.
+
+If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope.
+The authorization server SHOULD document its scope requirements and default value (if defined).
+
+=== Bearer Tokens
+
+A Bearer Token is a security token with the property that any party in possession of the token (a "bearer") can use the token in any way that any other party in possession of it can.
+Using a Bearer Token does not require a bearer to prove possession of cryptographic key material (proof-of-possession).
+
+Bearer Tokens may be enhanced with proof-of-possession specifications such as DPoP [RFC9449] and mTLS [RFC8705] to provide proof-of-possession characteristics.
+
+To protect against access token disclosure, the communication interaction between the client and the resource server MUST utilize confidentiality and integrity protection as described in Section 1.5.
+
+There is no requirement on the particular structure or format of a bearer token.
+If a bearer token is a reference to authorization information, such references MUST be infeasible for an attacker to guess, such as using a sufficiently long cryptographically random string.
+If a bearer token uses an encoding mechanism to contain the authorization information in the token itself, the access token MUST use integrity protection sufficient to prevent the token from being modified.
+One example of an encoding and signing mechanism for access tokens is described in JSON Web Token Profile for Access Tokens [RFC9068].
+
+=== Sender-Constrained Access Tokens
+
+A sender-constrained access token binds the use of an access token to a specific sender.
+This sender is obliged to demonstrate knowledge of a certain secret as prerequisite for the acceptance of that access token at the recipient (e.g., a resource server).
+
+Authorization and resource servers SHOULD use mechanisms for sender-constraining access tokens, such as OAuth Demonstration of Proof of Possession (DPoP) [RFC9449] or Mutual TLS for OAuth 2.0 [RFC8705].
+See [I-D.ietf-oauth-security-topics] Section 4.10.1, to prevent misuse of stolen and leaked access tokens.
+
+It is RECOMMENDED to use end-to-end TLS between the client and the resource server.
+If TLS traffic needs to be terminated at an intermediary, refer to Section 4.13 of [I-D.ietf-oauth-security-topics] for further security advice.
+
+== Communication security
+
+Implementations MUST use a mechanism to provide communication authentication, integrity and confidentiality such as Transport-Layer Security [RFC8446], to protect the exchange of clear-text credentials and tokens either in the content or in header fields from eavesdropping, tampering, and message forgery (e.g., see Section 2.4.1, Section 7.5.1, Section 3.2, and Section 1.4.2).
+
+OAuth URLs MUST use the https scheme except for loopback interface redirect URIs, which MAY use the http scheme.
+When using https, TLS certificates MUST be checked according to [RFC9110].
+At the time of this writing, TLS version 1.3 [RFC8446] is the most recent version.
+
+Implementations MAY also support additional transport-layer security mechanisms that meet their security requirements.
+
+The identification of the TLS versions and algorithms is outside the scope of this specification.
+Refer to [BCP195] for up to date recommendations on transport layer security, and to the relevant specifications for certificate validation and other security considerations.
+
+== HTTP Redirections
+
+This specification makes extensive use of HTTP redirections, in which the client or the authorization server directs the resource owner's user agent to another destination.
+While the examples in this specification show the use of the HTTP 302 status code, any other method available via the user agent to accomplish this redirection, with the exception of HTTP 307, is allowed and is considered to be an implementation detail.
+See Section 7.5.4 for details.
+
+==  Interoperability
+
+OAuth 2.1 provides a rich authorization framework with well-defined security properties.
+
+This specification leaves a few required components partially or fully undefined (e.g., client registration, authorization server capabilities, endpoint discovery).
+Some of these behaviors are defined in optional extensions which implementations can choose to use, such as:
+
+* [RFC8414]: Authorization Server Metadata, defining an endpoint clients can use to look up the information needed to interact with a particular OAuth server
+
+* [RFC7591]: Dynamic Client Registration, providing a mechanism for programmatically registering clients with an authorization server
+
+* [RFC7592]: Dynamic Client Management, providing a mechanism for updating dynamically registered client information
+
+* [RFC7662]: Token Introspection, defining a mechanism for resource servers to obtain information about access tokens
+
+Please refer to Appendix D for a list of current known extensions at the time of this publication.
+
+== Compatibility with OAuth 2.0
+
+OAuth 2.1 is compatible with OAuth 2.0 with the extensions and restrictions from known best current practices applied.
+Specifically, features not specified in OAuth 2.0 core, such as PKCE, are required in OAuth 2.1. Additionally, some features available in OAuth 2.0, such as the Implicit or Resource Owner Credentials grant types, are not specified in OAuth 2.1. Furthermore, some behaviors allowed in OAuth 2.0 are restricted in OAuth 2.1, such as the strict string matching of redirect URIs required by OAuth 2.1.
+
+See Section 10 for more details on the differences from OAuth 2.0.
+
+== Notational Conventions
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.
+
+This specification uses the Augmented Backus-Naur Form (ABNF) notation of [RFC5234].
+Additionally, the rule URI-reference is included from "Uniform Resource Identifier (URI): Generic Syntax" [RFC3986].
+
+Certain security-related terms are to be understood in the sense defined in [RFC4949].
+These terms include, but are not limited to, "attack", "authentication", "authorization", "certificate", "confidentiality", "credential", "encryption", "identity", "sign", "signature", "trust", "validate", and "verify".
+
+The term "content" is to be interpreted as described in Section 6.4 of [RFC9110].
+
+The term "user agent" is to be interpreted as described in Section 3.5 of [RFC9110].
+
+Unless otherwise noted, all the protocol parameter names and values are case sensitive.
+

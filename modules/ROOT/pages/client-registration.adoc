@@ -1,0 +1,214 @@
+= Client Registration
+
+Before initiating the protocol, the client must have established an identifier (Section 2.2) at the authorization server.
+The means through which the client identifier is established with the authorization server are beyond the scope of this specification, but typically involve the client developer manually registering the client at the authorization server's website (after creating an account and agreeing to the service's Terms of Service), or by using Dynamic Client Registration [RFC7591].
+Extensions may also define other programmatic methods of establishing client registration.
+
+Client registration does not require a direct interaction between the client and the authorization server.
+When supported by the authorization server, registration can rely on other means for establishing trust and obtaining the required client properties (e.g., redirect URI, client type).
+For example, registration can be accomplished using a self-issued or third-party-issued assertion, or by the authorization server performing client discovery using a trusted channel.
+
+Client registration MUST include:
+
+* the client type as described in Section 2.1,
+
+* client details needed by the grant type in use, such as redirect URIs as described in Section 2.3, and
+
+* any other information required by the authorization server (e.g., application name, website, description, logo image, the acceptance of legal terms).
+
+Dynamic Client Registration [RFC7591] defines a common general data model for clients that may be used even with manual client registration.
+
+== Client Types
+
+OAuth 2.1 defines two client types based on their ability to authenticate securely with the authorization server.
+
+*"confidential"*::
+Clients that have credentials with the AS are designated as "confidential clients"
+
+*"public"*::
+Clients without credentials are called "public clients"
+
+Any clients with credentials MUST take precautions to prevent leakage and abuse of their credentials.
+
+Client authentication allows an Authorization Server to ensure it is interacting with a certain client (identified by its client_id) in an OAuth flow.
+The Authorization Server might make policy decisions about things such as whether to prompt the user for consent on every authorization or only the first based on the confidence that the Authorization Server is actually communicating with the legitimate client.
+
+Whether and how an Authorization Server validates the identity of a client or the party providing/operating this client is out of scope of this specification.
+Authorization servers SHOULD consider the level of confidence in a client's identity when deciding whether they allow a client access to more sensitive resources and operations such as the Client Credentials grant type and how often to prompt the user for consent.
+
+A single client_id SHOULD NOT be treated as more than one type of client.
+
+This specification has been designed around the following client profiles:
+
+*"web application"*::
+A web application is a client running on a web server.
+Resource owners access the client via an HTML user interface rendered in a user agent on the device used by the resource owner.
+The client credentials as well as any access tokens issued to the client are stored on the web server and are not exposed to or accessible by the resource owner.
+
+*"browser-based application"*::
+A browser-based application is a client in which the client code is downloaded from a web server and executes within a user agent (e.g., web browser) on the device used by the resource owner.
+Protocol data and credentials are easily accessible (and often visible) to the resource owner.
+If such applications wish to use client credentials, it is recommended to utilize the backend for frontend pattern.
+Since such applications reside within the user agent, they can make seamless use of the user agent capabilities when requesting authorization.
+
+*"native application"*::
+A native application is a client installed and executed on the device used by the resource owner.
+Protocol data and credentials are accessible to the resource owner.
+It is assumed that any client authentication credentials included in the application can be extracted.
+Dynamically issued access tokens and refresh tokens can receive an acceptable level of protection.
+On some platforms, these credentials are protected from other applications residing on the same device.
+If such applications wish to use client credentials, it is recommended to utilize the backend for frontend pattern, or issue the credentials at runtime using Dynamic Client Registration [RFC7591].
+
+== Client Identifier
+
+Every client is identified in the context of an authorization server by a client identifier -- a unique string representing the registration information provided by the client.
+While the Authorization Server typically issues the client identifier itself, it may also serve clients whose client identifier was created by a party other than the Authorization Server.
+The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication.
+The client identifier is unique in the context of an authorization server.
+
+The client identifier is an opaque string whose size is left undefined by this specification.
+The client should avoid making assumptions about the identifier size.
+The authorization server SHOULD document the size of any identifier it issues.
+
+If the authorization server supports clients with client identifiers issued by parties other than the authorization server, the authorization server SHOULD take precautions to avoid clients impersonating resource owners as described in Section 7.4.
+
+== Client Redirection Endpoint
+
+The client redirection endpoint (also referred to as "redirect endpoint") is the URI of the client that the authorization server redirects the user agent back to after completing its interaction with the resource owner.
+
+The authorization server redirects the user agent to one of the client's redirection endpoints previously established with the authorization server during the client registration process.
+
+The redirect URI MUST be an absolute URI as defined by [RFC3986] Section 4.3. The redirect URI MAY include an query string component (Appendix C.1), which MUST be retained when adding additional query parameters.
+The redirect URI MUST NOT include a fragment component.
+
+=== Registration Requirements
+
+Authorization servers MUST require clients to register their complete redirect URI (including the path component).
+Authorization servers MUST reject authorization requests that specify a redirect URI that doesn't exactly match one that was registered, with an exception for loopback redirects, where an exact match is required except for the port URI component, see Section 4.1.1 for details.
+
+The authorization server MAY allow the client to register multiple redirect URIs.
+
+Registration may happen out of band, such as a manual step of configuring the client information at the authorization server, or may happen at runtime, such as in the initial POST in Pushed Authorization Requests [RFC9126].
+
+For private-use URI scheme-based redirect URIs, authorization servers SHOULD enforce the requirement in Section 8.4.3 that clients use schemes that are reverse domain name based.
+At a minimum, any private-use URI scheme that doesn't contain a period character (.) SHOULD be rejected.
+
+In addition to the collision-resistant properties, this can help to prove ownership in the event of a dispute where two apps claim the same private-use URI scheme (where one app is acting maliciously).
+For example, if two apps claimed com.example.app, the owner of example.com could petition the app store operator to remove the counterfeit app.
+Such a petition is harder to prove if a generic URI scheme was used.
+
+Clients MUST NOT expose URLs that forward the user's browser to arbitrary URIs obtained from a query parameter ("open redirector"), as described in Section 7.12. Open redirectors can enable exfiltration of authorization codes and access tokens.
+
+The client MAY use the state request parameter to achieve per-request customization if needed rather than varying the redirect URI per request.
+
+Without requiring registration of redirect URIs, attackers can use the authorization endpoint as an open redirector as described in Section 7.12.
+
+=== Multiple Redirect URIs
+
+If multiple redirect URIs have been registered to a client, the client MUST include a redirect URI with the authorization request using the redirect_uri request parameter (Section 4.1.1).
+If only a single redirect URI has been registered to a client, the redirect_uri request parameter is optional.
+
+=== Preventing CSRF Attacks
+
+Clients MUST prevent Cross-Site Request Forgery (CSRF) attacks.
+In this context, CSRF refers to requests to the redirection endpoint that do not originate at the authorization server, but a malicious third party (see Section 4.4.1.8. of [RFC6819] for details).
+Clients that have ensured that the authorization server supports the code_challenge parameter MAY rely on the CSRF protection provided by that mechanism.
+In OpenID Connect flows, validating the nonce parameter provides CSRF protection.
+Otherwise, one-time use CSRF tokens carried in the state parameter that are securely bound to the user agent MUST be used for CSRF protection (see Section 7.9).
+
+=== Preventing Mix-Up Attacks
+
+When an OAuth client can only interact with one authorization server, a mix-up defense is not required.
+In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks.
+In order to prevent mix-up attacks, clients MUST only process redirect responses of the issuer they sent the respective request to and from the same user agent this authorization request was initiated with.
+
+See Section 7.13 for a detailed description of two different defenses against mix-up attacks.
+
+=== Invalid Endpoint
+
+If an authorization request fails validation due to a missing, invalid, or mismatching redirect URI, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user agent to the invalid redirect URI.
+
+=== Endpoint Content
+
+The redirection request to the client's endpoint typically results in an HTML document response, processed by the user agent.
+If the HTML response is served directly as the result of the redirection request, any script included in the HTML document will execute with full access to the redirect URI and the artifacts (e.g., authorization code) it contains.
+Additionally, the request URL containing the authorization code may be sent in the HTTP Referer header to any embedded images, stylesheets and other elements loaded in the page.
+
+The client SHOULD NOT include any third-party scripts (e.g., third- party analytics, social plug-ins, ad networks) in the redirect URI endpoint response.
+Instead, it SHOULD extract the artifacts from the URI and redirect the user agent again to another endpoint without exposing the artifacts (in the URI or elsewhere).
+If third-party scripts are included, the client MUST ensure that its own scripts (used to extract and remove the credentials from the URI) will execute first.
+
+== Client Authentication
+
+The authorization server MUST only rely on client authentication if the process of issuance/registration and distribution of the underlying credentials ensures their confidentiality.
+
+If the client is confidential, the authorization server MAY accept any form of client authentication meeting its security requirements (e.g., password, public/private key pair).
+
+It is RECOMMENDED to use asymmetric (public-key based) methods for client authentication such as mTLS [RFC8705] or using signed JWTs ("Private Key JWT") in accordance with [RFC7521] and [RFC7523] (in [OpenID] defined as the client authentication method private_key_jwt).
+When such methods for client authentication are used, authorization servers do not need to store sensitive symmetric keys, making these methods more robust against a number of attacks.
+
+When client authentication is not possible, the authorization server SHOULD employ other means to validate the client's identity -- for example, by requiring the registration of the client redirect URI or enlisting the resource owner to confirm identity.
+A valid redirect URI is not sufficient to verify the client's identity when asking for resource owner authorization but can be used to prevent delivering credentials to a counterfeit client after obtaining resource owner authorization.
+
+The client MUST NOT use more than one authentication method in each request to prevent a conflict of which authentication mechanism is authoritative for the request.
+
+The authorization server MUST consider the security implications of interacting with unauthenticated clients and take measures to limit the potential exposure of tokens issued to such clients, (e.g., limiting the lifetime of refresh tokens).
+
+The privileges an authorization server associates with a certain client identity MUST depend on the assessment of the overall process for client identification and client credential lifecycle management.
+See Section 7.2 for additional details.
+
+=== Client Secret
+
+To support clients in possession of a client secret, the authorization server MUST support the client including the client credentials in the request body content using the following parameters:
+
+*"client_id"*::
+REQUIRED.
+The client identifier issued to the client during the registration process described by Section 2.2.
+
+*"client_secret"*::
+REQUIRED.
+The client secret.
+
+The parameters can only be transmitted in the request content and MUST NOT be included in the request URI.
+
+For example, a request to refresh an access token (Section 4.3) using the content parameters (with extra line breaks for display purposes only):
+
+----
+POST /token HTTP/1.1 +
+Host: server.example.com +
+Content-Type: application/x-www-form-urlencoded
+----
+
+----
+grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
+&client_id=s6BhdRkqt3&client_secret=7Fjfp0ZBr1KtDRbnfVdmIw
+----
+
+The authorization server MAY support the HTTP Basic authentication scheme for authenticating clients that were issued a client secret.
+
+When using the HTTP Basic authentication scheme as defined in Section 11 of [RFC9110] to authenticate with the authorization server, the client identifier is encoded using the application/x-www-form-urlencoded encoding algorithm per Appendix B, and the encoded value is used as the username; the client secret is encoded using the same algorithm and used as the password.
+
+For example (with extra line breaks for display purposes only):
+
+----
+Authorization: Basic czZCaGRSa3F0Mzo3RmpmcDBaQnIxS3REUmJuZlZkbUl3
+----
+
+Note: This method of initially form-encoding the client identifier and secret, and then using the encoded values as the HTTP Basic authentication username and password, has led to many interoperability problems in the past.
+Some implementations have missed the encoding step, or decided to only encode certain characters, or ignored the encoding requirement when validating the credentials, leading to clients having to special-case how they present the credentials to individual authorization servers.
+Including the credentials in the request body content avoids the encoding issues and leads to more interoperable implementations.
+
+Since the client secret authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks.
+
+=== Other Authentication Methods
+
+The authorization server MAY support any suitable authentication scheme matching its security requirements.
+When using other authentication methods, the authorization server MUST define a mapping between the client identifier (registration record) and authentication scheme.
+
+Some additional authentication methods such as mTLS [RFC8705] and Private Key JWT [RFC7523] are defined in the "OAuth Token Endpoint Authentication Methods" registry, and may be useful as generic client authentication methods beyond the specific use of protecting the token endpoint.
+
+== Unregistered Clients
+
+This specification does not require that clients be registered with the authorization server.
+However, the use of unregistered clients is beyond the scope of this specification and requires additional security analysis and review of its interoperability impact.
+

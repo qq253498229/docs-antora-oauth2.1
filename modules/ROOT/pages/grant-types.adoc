@@ -1,0 +1,431 @@
+= Grant Types
+
+To request an access token, the client obtains authorization from the resource owner. This specification defines the following authorization grant types:
+
+* authorization code
+
+* client credentials, and
+
+* refresh token
+
+It also provides an extension mechanism for defining additional grant types.
+
+== Authorization Code Grant
+
+The authorization code grant type is used to obtain both access tokens and refresh tokens.
+
+The grant type uses the additional authorization endpoint to let the authorization server interact with the resource owner in order to get consent for resource access.
+
+Since this is a redirect-based flow, the client must be capable of initiating the flow with the resource owner's user agent (typically a web browser) and capable of being redirected back to from the authorization server.
+
+.Figure 3: Authorization Code Flow
+----
+ +----------+
+ | Resource |
+ |   Owner  |
+ +----------+
+       ^
+       |
+       |
+ +-----|----+          Client Identifier      +---------------+
+ | .---+---------(1)-- & Redirect URI ------->|               |
+ | |   |    |                                 |               |
+ | |   '---------(2)-- User authenticates --->|               |
+ | | User-  |                                 | Authorization |
+ | | Agent  |                                 |     Server    |
+ | |        |                                 |               |
+ | |    .--------(3)-- Authorization Code ---<|               |
+ +-|----|---+                                 +---------------+
+   |    |                                         ^      v
+   |    |                                         |      |
+   ^    v                                         |      |
+ +---------+                                      |      |
+ |         |>---(4)-- Authorization Code ---------'      |
+ |  Client |          & Redirect URI                     |
+ |         |                                             |
+ |         |<---(5)----- Access Token -------------------'
+ +---------+       (w/ Optional Refresh Token)
+----
+
+The flow illustrated in Figure 3 includes the following steps:
+
+(1) The client initiates the flow by directing the resource owner's user agent to the authorization endpoint. The client includes its client identifier, code challenge (derived from a generated code verifier), optional requested scope, optional local state, and a redirect URI to which the authorization server will send the user agent back once access is granted (or denied).
+
+(2) The authorization server authenticates the resource owner (via the user agent) and establishes whether the resource owner grants or denies the client's access request.
+
+(3) Assuming the resource owner grants access, the authorization server redirects the user agent back to the client using the redirect URI provided earlier (in the request or during client registration). The redirect URI includes an authorization code and any local state provided by the client earlier.
+
+(4) The client requests an access token from the authorization server's token endpoint by including the authorization code received in the previous step, and including its code verifier. When making the request, the client authenticates with the authorization server if it can. The client includes the redirect URI used to obtain the authorization code for verification.
+
+(5) The authorization server authenticates the client when possible, validates the authorization code, validates the code verifier, and ensures that the redirect URI received matches the URI used to redirect the client in step (3). If valid, the authorization server responds back with an access token and, optionally, a refresh token.
+
+=== Authorization Request
+
+To begin the authorization request, the client builds the authorization request URI by adding parameters to the authorization server's authorization endpoint URI. The client will eventually redirect the user agent to this URI to initiate the request.
+
+Clients use a unique secret per authorization request to protect against authorization code injection and CSRF attacks. The client first generates this secret, which it can use at the time of redeeming the authorization code to prove that the client using the authorization code is the same client that requested it.
+
+The client constructs the request URI by adding the following parameters to the query component of the authorization endpoint URI as described by Appendix C.1:
+
+*"response_type"*::
+REQUIRED. The authorization endpoint supports different sets of request and response parameters. The client determines the type of flow by using a certain response_type value. This specification defines the value code, which must be used to signal that the client wants to use the authorization code flow.
+
+Extension response types MAY contain a space-delimited (%x20) list of values, where the order of values does not matter (e.g., response type a b is the same as b a). The meaning of such composite response types is defined by their respective specifications.
+
+Some extension response types are defined by [OpenID].
+
+If an authorization request is missing the response_type parameter, or if the response type is not understood, the authorization server MUST return an error response as described in Section 4.1.2.1.
+
+*"client_id"*::
+REQUIRED. The client identifier as described in Section 2.2.
+
+*"code_challenge"*::
+REQUIRED or RECOMMENDED (see Section 7.5.1). Code challenge.
+
+*"code_challenge_method"*::
+OPTIONAL, defaults to plain if not present in the request. Code verifier transformation method is S256 or plain.
+
+*"redirect_uri"*::
+OPTIONAL if only one redirect URI is registered for this client. REQUIRED if multiple redirict URIs are registered for this client. See Section 2.3.2.
+
+*"scope"*::
+OPTIONAL. The scope of the access request as described by Section 1.4.1.
+
+*"state"*::
+OPTIONAL. An opaque value used by the client to maintain state between the request and callback. The authorization server includes this value when redirecting the user agent back to the client.
+
+The code_verifier is a unique high-entropy cryptographically random string generated for each authorization request, using the unreserved characters [A-Z] / [a-z] / [0-9] / "-" / "." / "_" / "~", with a minimum length of 43 characters and a maximum length of 128 characters.
+
+The client stores the code_verifier temporarily, and calculates the code_challenge which it uses in the authorization request.
+
+ABNF for code_verifier is as follows.
+
+----
+code-verifier = 43*128unreserved +
+unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~" +
+ALPHA = %x41-5A / %x61-7A +
+DIGIT = %x30-39
+----
+
+Clients SHOULD use code challenge methods that do not expose the code_verifier in the authorization request. Otherwise, attackers that can read the authorization request (cf. Attacker A4 in [I-D.ietf-oauth-security-topics]) can break the security provided by this mechanism. Currently, S256 is the only such method.
+
+pass:[NOTE:] The code verifier SHOULD have enough entropy to make it impractical to guess the value. It is RECOMMENDED that the output of a suitable random number generator be used to create a 32-octet sequence. The octet sequence is then base64url-encoded to produce a 43-octet URL-safe string to use as the code verifier.
+
+The client then creates a code_challenge derived from the code verifier by using one of the following transformations on the code verifier:
+
+*S256*::
+code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))
+
+*plain*::
+code_challenge = code_verifier
+
+If the client is capable of using S256, it MUST use S256, as S256 is Mandatory To Implement (MTI) on the server. Clients are permitted to use plain only if they cannot support S256 for some technical reason, for example constrained environments that do not have a hashing function available, and know via out-of-band configuration or via Authorization Server Metadata [RFC8414] that the server supports plain.
+
+ABNF for code_challenge is as follows.
+
+----
+code-challenge = 43*128unreserved +
+unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~" +
+ALPHA = %x41-5A / %x61-7A +
+DIGIT = %x30-39
+----
+
+The properties code_challenge and code_verifier are adopted from the OAuth 2.0 extension known as "Proof-Key for Code Exchange", or PKCE [RFC7636] where this technique was originally developed.
+
+Authorization servers MUST support the code_challenge and code_verifier parameters.
+
+Clients MUST use code_challenge and code_verifier and authorization servers MUST enforce their use except under the conditions described in Section 7.5.1. In this case, using and enforcing code_challenge and code_verifier as described in the following is still RECOMMENDED.
+
+The state and scope parameters SHOULD NOT include sensitive client or resource owner information in plain text, as they can be transmitted over insecure channels or stored insecurely.
+
+The client directs the resource owner to the constructed URI using an HTTP redirection, or by other means available to it via the user agent.
+
+For example, the client directs the user agent to make the following HTTP request (with extra line breaks for display purposes only):
+
+----
+GET /authorize?response_type=code&client_id=s6BhdRkqt3&state=xyz
+  &redirect_uri=https%3A%2F%2Fclient%2Eexample%2Ecom%2Fcb
+  &code_challenge=6fdkQaPm51l13DSukcAH3Mdx7_ntecHYd1vi3n0hMZY
+  &code_challenge_method=S256 HTTP/1.1 +
+Host: server.example.com
+----
+
+The authorization server validates the request to ensure that all required parameters are present and valid.
+
+In particular, the authorization server MUST validate the redirect_uri in the request if present, ensuring that it matches one of the registered redirect URIs previously established during client registration (Section 2). When comparing the two URIs the authorization server MUST ensure that the two URIs are equal, see [RFC3986], Section 6.2.1, Simple String Comparison, for details.
+
+If the request is valid, the authorization server authenticates the resource owner and obtains an authorization decision (by asking the resource owner or by establishing approval via other means).
+
+When a decision is established, the authorization server directs the user agent to the provided client redirect URI using an HTTP redirection response, or by other means available to it via the user agent.
+
+=== Authorization Response
+
+If the resource owner grants the access request, the authorization server issues an authorization code and delivers it to the client by adding the following parameters to the query component of the redirect URI using the query string serialization described by Appendix C.1, unless specified otherwise by an extension:
+
+*"code"*::
+REQUIRED. The authorization code is generated by the authorization server and opaque to the client. The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks. A maximum authorization code lifetime of 10 minutes is RECOMMENDED. The authorization code is bound to the client identifier, code challenge and redirect URI.
+
+*"state"*::
+REQUIRED if the state parameter was present in the client authorization request. The exact value received from the client.
+
+*"iss"*::
+OPTIONAL. The identifier of the authorization server which the client can use to prevent mix-up attacks, if the client interacts with more than one authorization server. See Section 7.13 and [RFC9207] for additional details on when this parameter is necessary, and how the client can use it to prevent mix-up attacks.
+
+For example, the authorization server redirects the user agent by sending the following HTTP response:
+
+----
+HTTP/1.1 302 Found
+  Location: https://client.example.com/cb?code=SplxlOBeZQQYbYS6WxSbIA
+  &state=xyz&iss=https%3A%2F%2Fauthorization-server.example.com
+----
+
+The client MUST ignore unrecognized response parameters. The authorization code string size is left undefined by this specification. The client should avoid making assumptions about code value sizes. The authorization server SHOULD document the size of any value it issues.
+
+The authorization server MUST associate the code_challenge and code_challenge_method values with the issued authorization code so the code challenge can be verified later.
+
+The exact method that the server uses to associate the code_challenge with the issued code is out of scope for this specification. The code challenge could be stored on the server and associated with the code there. The code_challenge and code_challenge_method values may be stored in encrypted form in the code itself, but the server MUST NOT include the code_challenge value in a response parameter in a form that entities other than the AS can extract.
+
+Clients MUST prevent injection (replay) of authorization codes into the authorization response by attackers. Using code_challenge and code_verifier prevents injection of authorization codes since the authorization server will reject a token request with a mismatched code_verifier. See Section 7.5.1 for more details.
+
+==== Error Response
+
+If the request fails due to a missing, invalid, or mismatching redirect URI, or if the client identifier is missing or invalid, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user agent to the invalid redirect URI.
+
+An AS MUST reject requests without a code_challenge from public clients, and MUST reject such requests from other clients unless there is reasonable assurance that the client mitigates authorization code injection in other ways. See Section 7.5.1 for details.
+
+If the server does not support the requested code_challenge_method transformation, the authorization endpoint MUST return the authorization error response with error value set to invalid_request. The error_description or the response of error_uri SHOULD explain the nature of error, e.g., transform algorithm not supported.
+
+If the resource owner denies the access request or if the request fails for reasons other than a missing or invalid redirect URI, the authorization server informs the client by adding the following parameters to the query component of the redirect URI as described by Appendix C.1:
+
+*"error"*:::
+REQUIRED. A single ASCII [USASCII] error code from the following:
+
+*"invalid_request"*::
+The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.
+
+*"unauthorized_client"*::
+The client is not authorized to request an authorization code using this method.
+
+*"access_denied"*::
+The resource owner or authorization server denied the request.
+
+*"unsupported_response_type"*::
+The authorization server does not support obtaining an authorization code using this method.
+
+*"invalid_scope"*::
+The requested scope is invalid, unknown, or malformed.
+
+*"server_error"*::
+The authorization server encountered an unexpected condition that prevented it from fulfilling the request. (This error code is needed because a 500 Internal Server Error HTTP status code cannot be returned to the client via an HTTP redirect.)
+
+*"temporarily_unavailable"*::
+The authorization server is currently unable to handle the request due to a temporary overloading or maintenance of the server. (This error code is needed because a 503 Service Unavailable HTTP status code cannot be returned to the client via an HTTP redirect.)
+
+Values for the error parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E.
+
+*"error_description"*:::
+OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the error_description parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E.
+
+*"error_uri"*:::
+OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the error_uri parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E.
+
+*"state"*:::
+REQUIRED if a state parameter was present in the client authorization request. The exact value received from the client.
+
+*"iss"*:::
+OPTIONAL. The identifier of the authorization server. See Section 4.1.2 above for details.
+
+For example, the authorization server redirects the user agent by sending the following HTTP response:
+
+----
+HTTP/1.1 302 Found +
+Location: https://client.example.com/cb?error=access_denied
+    &state=xyz&iss=https%3A%2F%2Fauthorization-server.example.com
+----
+
+=== Token Endpoint Extension
+
+The authorization grant type is identified at the token endpoint with the grant_type value of authorization_code.
+
+If this value is set, the following additional token request parameters beyond Section 3.2.2 are supported:
+
+*"code"*::
+REQUIRED. The authorization code received from the authorization server.
+
+*"code_verifier"*::
+REQUIRED, if the code_challenge parameter was included in the authorization request. MUST NOT be used otherwise. The original code verifier string.
+
+*"client_id"*::
+REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1.
+
+The authorization server MUST return an access token only once for a given authorization code.
+
+If a second valid token request is made with the same authorization code as a previously successful token request, the authorization server MUST deny the request and SHOULD revoke (when possible) all access tokens and refresh tokens previously issued based on that authorization code. See Section 7.5.3 for further details.
+
+For example, the client makes the following HTTP request (with extra line breaks for display purposes only):
+
+----
+POST /token HTTP/1.1
+Host: server.example.com
+Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW
+Content-Type: application/x-www-form-urlencoded
+----
+
+----
+grant_type=authorization_code
+&code=SplxlOBeZQQYbYS6WxSbIA
+&code_verifier=3641a2d12d66101249cdf7a79c000c1f8c05d2aafcf14bf146497bed
+----
+
+In addition to the processing rules in Section 3.2.2, the authorization server MUST:
+
+* ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to client_id in the request,
+
+* verify that the authorization code is valid,
+
+* verify that the code_verifier parameter is present if and only if a code_challenge parameter was present in the authorization request,
+
+* if a code_verifier is present, verify the code_verifier by calculating the code challenge from the received code_verifier and comparing it with the previously associated code_challenge, after first transforming it according to the code_challenge_method method specified by the client, and
+
+* If there was no code_challenge in the authorization request associated with the authorization code in the token request, the authorization server MUST reject the token request.
+
+See Section 10.2 for details on backwards compatibility with OAuth 2.0 clients regarding the redirect_uri parameter in the token request.
+
+== Client Credentials Grant
+
+The client can request an access token using only its client credentials (or other supported means of authentication) when the client is requesting access to the protected resources under its control, or those of another resource owner that have been previously arranged with the authorization server (the method of which is beyond the scope of this specification).
+
+The client credentials grant type MUST only be used by confidential clients.
+
+.Figure 4: Client Credentials Grant
+----
+     +---------+                                  +---------------+
+     |         |                                  |               |
+     |         |>--(1)- Client Authentication --->| Authorization |
+     | Client  |                                  |     Server    |
+     |         |<--(2)---- Access Token ---------<|               |
+     |         |                                  |               |
+     +---------+                                  +---------------+
+----
+
+The use of the client credentials grant illustrated in Figure 4 includes the following steps:
+
+(1) The client authenticates with the authorization server and requests an access token from the token endpoint.
+
+(2) The authorization server authenticates the client, and if valid, issues an access token.
+
+=== Token Endpoint Extension
+
+The client credentials grant type is identified at the token endpoint with the grant_type value of client_credentials.
+
+If this value is set, the following additional token request parameters beyond Section 3.2.2 are supported:
+
+*"scope"*::
+OPTIONAL. The scope of the access request as described by Section 1.4.1.
+
+For example, the client makes the following HTTP request using transport-layer security (with extra line breaks for display purposes only):
+
+----
+POST /token HTTP/1.1 +
+Host: server.example.com +
+Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW +
+Content-Type: application/x-www-form-urlencoded
+----
+
+----
+grant_type=client_credentials
+----
+
+The authorization server MUST authenticate the client.
+
+== Refresh Token Grant
+
+The refresh token is a credential issued by the authorization server to a client, which can be used to obtain new (fresh) access tokens based on an existing grant. The client uses this option either because the previous access token has expired or the client previously obtained an access token with a scope more narrow than approved by the respective grant and later requires an access token with a different scope under the same grant.
+
+Refresh tokens MUST be kept confidential in transit and storage, and shared only among the authorization server and the client to whom the refresh tokens were issued. The authorization server MUST maintain the binding between a refresh token and the client to whom it was issued.
+
+The authorization server MUST verify the binding between the refresh token and client identity whenever the client identity can be authenticated. When client authentication is not possible, the authorization server SHOULD issue sender-constrained refresh tokens or use refresh token rotation as described in Section 4.3.1.
+
+The authorization server MUST ensure that refresh tokens cannot be generated, modified, or guessed to produce valid refresh tokens by unauthorized parties.
+
+=== Token Endpoint Extension
+
+The refresh token grant type is identified at the token endpoint with the grant_type value of refresh_token.
+
+If this value is set, the following additional parameters beyond Section 3.2.2 are supported:
+
+*"refresh_token"*::
+REQUIRED. The refresh token issued to the client.
+
+*"scope"*::
+OPTIONAL. The scope of the access request as described by Section 1.4.1. The requested scope MUST NOT include any scope not originally granted by the resource owner, and if omitted is treated as equal to the scope originally granted by the resource owner.
+
+Because refresh tokens are typically long-lasting credentials used to request additional access tokens, the refresh token is bound to the client to which it was issued. Confidential clients MUST authenticate with the authorization server as described in Section 3.2.1.
+
+For example, the client makes the following HTTP request using transport-layer security (with extra line breaks for display purposes only):
+
+----
+POST /token HTTP/1.1
+Host: server.example.com
+Authorization: Basic czZCaGRSa3F0MzpnWDFmQmF0M2JW
+Content-Type: application/x-www-form-urlencoded
+----
+
+----
+grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
+----
+
+In addition to the processing rules in Section 3.2.2, the authorization server MUST:
+
+* if client authentication is included in the request, ensure that the refresh token was issued to the authenticated client, OR if a client_id is included in the request, ensure the refresh token was issued to the matching client
+
+* validate that the grant corresponding to this refresh token is still active
+
+* validate the refresh token
+
+Authorization servers MUST utilize one of these methods to detect refresh token replay by malicious actors for public clients:
+
+* Sender-constrained refresh tokens: the authorization server cryptographically binds the refresh token to a certain client instance, e.g., by utilizing DPoP [RFC9449] or mTLS [RFC8705].
+
+* Refresh token rotation: the authorization server issues a new refresh token with every access token refresh response. The previous refresh token is invalidated but information about the relationship is retained by the authorization server. If a refresh token is compromised and subsequently used by both the attacker and the legitimate client, one of them will present an invalidated refresh token, which will inform the authorization server of the breach. The authorization server cannot determine which party submitted the invalid refresh token, but it will revoke the active refresh token as well as the access authorization grant associated with it. This stops the attack at the cost of forcing the legitimate client to obtain a fresh authorization grant.
+
+Implementation note: the grant to which a refresh token belongs may be encoded into the refresh token itself. This can enable an authorization server to efficiently determine the grant to which a refresh token belongs, and by extension, all refresh tokens that need to be revoked. Authorization servers MUST ensure the integrity of the refresh token value in this case, for example, using signatures.
+
+=== Refresh Token Response
+
+If valid and authorized, the authorization server issues an access token as described in Section 3.2.3.
+
+The authorization server MAY issue a new refresh token, in which case the client MUST discard the old refresh token and replace it with the new refresh token.
+
+=== Refresh Token Recommendations
+
+The authorization server MAY revoke the old refresh token after issuing a new refresh token to the client. If a new refresh token is issued, the refresh token scope MUST be identical to that of the refresh token included by the client in the request.
+
+Authorization servers MAY revoke refresh tokens automatically in case of a security event, such as:
+
+* password change
+
+* logout at the authorization server
+
+Refresh tokens SHOULD expire if the client has been inactive for some time, i.e., the refresh token has not been used to obtain new access tokens for some time. The expiration time is at the discretion of the authorization server. It might be a global value or determined based on the client policy or the grant associated with the refresh token (and its sensitivity).
+
+== Extension Grants
+
+The client uses an extension grant type by specifying the grant type using an absolute URI (defined by the authorization server) as the value of the grant_type parameter of the token endpoint, and by adding any additional parameters necessary.
+
+For example, to request an access token using the Device Authorization Grant as defined by [RFC8628] after the user has authorized the client on a separate device, the client makes the following HTTP request (with extra line breaks for display purposes only):
+
+----
+POST /token HTTP/1.1 +
+Host: server.example.com +
+Content-Type: application/x-www-form-urlencoded
+----
+
+----
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code
+&device_code=GmRhmhcxhwEzkoEqiMEg_DnyEysNkuNhszIySk9eS
+&client_id=C409020731
+----
+
+If the access token request is valid and authorized, the authorization server issues an access token and optional refresh token as described in Section 3.2.3. If the request failed client authentication or is invalid, the authorization server returns an error response as described in Section 3.2.4.
+
