@@ -5,3 +5,4 @@
 * xref:resource-requests.adoc[]
 * xref:extensibility.adoc[]
 * xref:security-considerations.adoc[]
+* xref:native-applications.adoc[]
