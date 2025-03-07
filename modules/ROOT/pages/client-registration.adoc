@@ -18,6 +18,7 @@ Client registration MUST include:
 
 Dynamic Client Registration [RFC7591] defines a common general data model for clients that may be used even with manual client registration.
 
+[[client-types]]
 == Client Types
 
 OAuth 2.1 defines two client types based on their ability to authenticate securely with the authorization server.
@@ -59,6 +60,7 @@ Dynamically issued access tokens and refresh tokens can receive an acceptable le
 On some platforms, these credentials are protected from other applications residing on the same device.
 If such applications wish to use client credentials, it is recommended to utilize the backend for frontend pattern, or issue the credentials at runtime using Dynamic Client Registration [RFC7591].
 
+[[client-identifier]]
 == Client Identifier
 
 Every client is identified in the context of an authorization server by a client identifier -- a unique string representing the registration information provided by the client.
@@ -72,6 +74,7 @@ The authorization server SHOULD document the size of any identifier it issues.
 
 If the authorization server supports clients with client identifiers issued by parties other than the authorization server, the authorization server SHOULD take precautions to avoid clients impersonating resource owners as described in Section 7.4.
 
+[[client-redirection-endpoint]]
 == Client Redirection Endpoint
 
 The client redirection endpoint (also referred to as "redirect endpoint") is the URI of the client that the authorization server redirects the user agent back to after completing its interaction with the resource owner.
@@ -81,6 +84,7 @@ The authorization server redirects the user agent to one of the client's redirec
 The redirect URI MUST be an absolute URI as defined by [RFC3986] Section 4.3. The redirect URI MAY include an query string component (Appendix C.1), which MUST be retained when adding additional query parameters.
 The redirect URI MUST NOT include a fragment component.
 
+[[registration-requirements]]
 === Registration Requirements
 
 Authorization servers MUST require clients to register their complete redirect URI (including the path component).
@@ -103,11 +107,13 @@ The client MAY use the state request parameter to achieve per-request customizat
 
 Without requiring registration of redirect URIs, attackers can use the authorization endpoint as an open redirector as described in Section 7.12.
 
+[[multiple-redirect-uris]]
 === Multiple Redirect URIs
 
 If multiple redirect URIs have been registered to a client, the client MUST include a redirect URI with the authorization request using the redirect_uri request parameter (Section 4.1.1).
 If only a single redirect URI has been registered to a client, the redirect_uri request parameter is optional.
 
+[[preventing-csrf-attacks]]
 === Preventing CSRF Attacks
 
 Clients MUST prevent Cross-Site Request Forgery (CSRF) attacks.
@@ -116,6 +122,7 @@ Clients that have ensured that the authorization server supports the code_challe
 In OpenID Connect flows, validating the nonce parameter provides CSRF protection.
 Otherwise, one-time use CSRF tokens carried in the state parameter that are securely bound to the user agent MUST be used for CSRF protection (see Section 7.9).
 
+[[preventing-mix-up-attacks]]
 === Preventing Mix-Up Attacks
 
 When an OAuth client can only interact with one authorization server, a mix-up defense is not required.
@@ -124,10 +131,12 @@ In order to prevent mix-up attacks, clients MUST only process redirect responses
 
 See Section 7.13 for a detailed description of two different defenses against mix-up attacks.
 
+[[invalid-endpoint]]
 === Invalid Endpoint
 
 If an authorization request fails validation due to a missing, invalid, or mismatching redirect URI, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user agent to the invalid redirect URI.
 
+[[endpoint-content]]
 === Endpoint Content
 
 The redirection request to the client's endpoint typically results in an HTML document response, processed by the user agent.
@@ -138,6 +147,7 @@ The client SHOULD NOT include any third-party scripts (e.g., third- party analyt
 Instead, it SHOULD extract the artifacts from the URI and redirect the user agent again to another endpoint without exposing the artifacts (in the URI or elsewhere).
 If third-party scripts are included, the client MUST ensure that its own scripts (used to extract and remove the credentials from the URI) will execute first.
 
+[[client-authentication]]
 == Client Authentication
 
 The authorization server MUST only rely on client authentication if the process of issuance/registration and distribution of the underlying credentials ensures their confidentiality.
@@ -157,6 +167,7 @@ The authorization server MUST consider the security implications of interacting 
 The privileges an authorization server associates with a certain client identity MUST depend on the assessment of the overall process for client identification and client credential lifecycle management.
 See Section 7.2 for additional details.
 
+[[client-secret]]
 === Client Secret
 
 To support clients in possession of a client secret, the authorization server MUST support the client including the client credentials in the request body content using the following parameters:
@@ -200,6 +211,7 @@ Including the credentials in the request body content avoids the encoding issues
 
 Since the client secret authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks.
 
+[[other-authentication-methods]]
 === Other Authentication Methods
 
 The authorization server MAY support any suitable authentication scheme matching its security requirements.
@@ -207,6 +219,7 @@ When using other authentication methods, the authorization server MUST define a 
 
 Some additional authentication methods such as mTLS [RFC8705] and Private Key JWT [RFC7523] are defined in the "OAuth Token Endpoint Authentication Methods" registry, and may be useful as generic client authentication methods beyond the specific use of protecting the token endpoint.
 
+[[unregistered-clients]]
 == Unregistered Clients
 
 This specification does not require that clients be registered with the authorization server.
