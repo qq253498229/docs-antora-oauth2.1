@@ -9,3 +9,4 @@
 * xref:section-9.adoc[]
 * xref:differences-from-oauth-20.adoc[]
 * xref:iana-considerations.adoc[]
+* xref:references.adoc[]
