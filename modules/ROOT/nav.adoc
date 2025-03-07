@@ -3,3 +3,4 @@
 * xref:protocol-endpoints.adoc[]
 * xref:grant-types.adoc[]
 * xref:resource-requests.adoc[]
+* xref:extensibility.adoc[]
