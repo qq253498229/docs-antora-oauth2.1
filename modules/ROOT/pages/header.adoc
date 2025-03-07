@@ -1,0 +1,23 @@
+Workgroup: OAuth Working Group +
+Internet-Draft: draft-ietf-oauth-v2-1-12 +
+Published: 15 November 2024 +
+Intended Status: Standards Track +
+Expires: 19 May 2025
+
+Author:
+
+----
+- ins: D. Hardt
+  organization: Hellō
+  name: Dick Hardt
+  email: dick.hardt@gmail.com
+- ins: A. Parecki
+  name: Aaron Parecki
+  email: aaron@parecki.com
+  organization: Okta
+  uri: https://aaronparecki.com
+- ins: T. Lodderstedt
+  name: Torsten Lodderstedt
+  email: torsten@lodderstedt.net
+  organization: SPRIND
+----
