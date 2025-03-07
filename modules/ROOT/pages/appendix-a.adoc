@@ -1,0 +1,172 @@
+= Appendix A. Augmented Backus-Naur Form (ABNF) Syntax
+
+This section provides Augmented Backus-Naur Form (ABNF) syntax descriptions for the elements defined in this specification using the notation of [RFC5234].
+The ABNF below is defined in terms of Unicode code points [W3C.REC-xml-20081126]; these characters are typically encoded in UTF-8. Elements are presented in the order first defined.
+
+Some of the definitions that follow use the "URI-reference" definition from [RFC3986].
+
+Some of the definitions that follow use these common definitions:
+
+----
+VSCHAR     = %x20-7E
+NQCHAR     = %x21 / %x23-5B / %x5D-7E
+NQSCHAR    = %x20-21 / %x23-5B / %x5D-7E
+----
+
+== A.1. "client_id" Syntax
+
+The client_id element is defined in Section 2.4.1:
+
+----
+client-id     = *VSCHAR
+----
+
+== A.2. "client_secret" Syntax
+
+The client_secret element is defined in Section 2.4.1:
+
+----
+client-secret = *VSCHAR
+----
+
+== A.3. "response_type" Syntax
+
+The response_type element is defined in Section 4.1.1 and Section 6.4:
+
+----
+response-type = response-name *( SP response-name )
+response-name = 1*response-char
+response-char = "_" / DIGIT / ALPHA
+----
+
+== A.4. "scope" Syntax
+
+The scope element is defined in Section 1.4.1:
+
+----
+ scope       = scope-token *( SP scope-token )
+ scope-token = 1*NQCHAR
+----
+
+== A.5. "state" Syntax
+
+The state element is defined in Section 4.1.1, Section 4.1.2, and Section 4.1.2.1:
+
+----
+ state      = 1*VSCHAR
+----
+
+== A.6. "redirect_uri" Syntax
+
+The redirect_uri element is defined in Section 4.1.1, and Section 4.1.3:
+
+----
+ redirect-uri      = URI-reference
+----
+
+== A.7. "error" Syntax
+
+The error element is defined in Sections Section 4.1.2.1, Section 3.2.4, 7.2, and 8.5:
+
+----
+ error             = 1*NQSCHAR
+----
+
+== A.8. "error_description" Syntax
+
+The error_description element is defined in Sections Section 4.1.2.1, Section 3.2.4, and Section 5.3:
+
+----
+ error-description = 1*NQSCHAR
+----
+
+== A.9. "error_uri" Syntax
+
+The error_uri element is defined in Sections Section 4.1.2.1, Section 3.2.4, and 7.2:
+
+----
+ error-uri         = URI-reference
+----
+
+== A.10. "grant_type" Syntax
+
+The grant_type element is defined in Section Section 3.2.2:
+
+----
+ grant-type = grant-name / URI-reference
+ grant-name = 1*name-char
+ name-char  = "-" / "." / "_" / DIGIT / ALPHA
+----
+
+== A.11. "code" Syntax
+
+The code element is defined in Section 4.1.3:
+
+----
+ code       = 1*VSCHAR
+----
+
+== A.12. "access_token" Syntax
+
+The access_token element is defined in Section 3.2.3:
+
+----
+ access-token = 1*VSCHAR
+----
+
+== A.13. "token_type" Syntax
+
+The token_type element is defined in Section 3.2.3, and Section 6.1:
+
+----
+ token-type = type-name / URI-reference
+ type-name  = 1*name-char
+ name-char  = "-" / "." / "_" / DIGIT / ALPHA
+----
+
+== A.14. "expires_in" Syntax
+
+The expires_in element is defined in Section 3.2.3:
+
+----
+ expires-in = 1*DIGIT
+----
+
+== A.15. "refresh_token" Syntax
+
+The refresh_token element is defined in Section 3.2.3 and Section 4.3:
+
+----
+ refresh-token = 1*VSCHAR
+----
+
+== A.16. Endpoint Parameter Syntax
+
+The syntax for new endpoint parameters is defined in Section 6.2:
+
+----
+ param-name = 1*name-char
+ name-char  = "-" / "." / "_" / DIGIT / ALPHA
+----
+
+== A.17. "code_verifier" Syntax
+
+ABNF for code_verifier is as follows.
+
+----
+code-verifier = 43*128unreserved
+unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~"
+ALPHA = %x41-5A / %x61-7A
+DIGIT = %x30-39
+----
+
+== A.18. "code_challenge" Syntax
+
+ABNF for code_challenge is as follows.
+
+----
+code-challenge = 43*128unreserved
+unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~"
+ALPHA = %x41-5A / %x61-7A
+DIGIT = %x30-39
+----
