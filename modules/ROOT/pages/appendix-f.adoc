@@ -1,0 +1,119 @@
+= Appendix F. Document History
+
+pass:[[[ To be removed from the final specification ]]]
+
+-12
+
+* Updated language around client registration to better reflect alternative registration methods such as those in use by OpenID Federation and open ecosystems
+* Added DPoP and Step-Up Auth to appendix of extensions
+* Updated reference for case insensitivity of auth scheme to HTTP instead of ABNF
+* Corrected an instance of "relying party" vs "client"
+* Moved client_id requirement to the individual grant types
+* Consolidated the descriptions of serialization methods to the appendix
+
+-11
+
+* Explicitly mention that Bearer is case insensitive
+* Recommend against defining custom scopes that conflict with known scopes
+* Change client credentials to be required to be supported in the request body to avoid HTTP Basic authentication encoding interop issues
+
+-10
+
+* Clarify that the client id is an opaque string
+* Extensions may define additional error codes on a resource request
+* Improved formatting for error field definitions
+* Moved and expanded "scope" definition to introduction section
+* Split access token section into structure and request
+* Renamed b64token to token68 for consistency with RFC7235
+* Restored content from old appendix B about application/x-www-form-urlencoded
+* Clarified that clients must not parse access tokens
+* Expanded text around when redirect_uri parameter is required in the authorization request
+* Changed "permissions" to "privileges" in refresh token section for consistency
+* Consolidated authorization code flow security considerations
+* Clarified authorization code reuse - an authorization code can only obtain an access token once
+
+-09
+
+* AS MUST NOT support CORS requests at authorization endpoint
+* more detail on asymmetric client authentication
+* sync CSRF description from security BCP
+* update and move sender-constrained access tokens section
+* sync client impersonating resource owner with security BCP
+* add reference to authorization request from redirect URI registration section
+* sync refresh rotation section from security BCP
+* sync redirect URI matching text from security BCP
+* updated references to RAR (RFC9396)
+* clarifications on URIs
+* removed redirect_uri from the token request
+* expanded security considerations around code_verifier
+* revised introduction section
+
+-08
+
+* Updated acknowledgments
+* Swap "by a trusted party" with "by an outside party" in client ID definition
+* Replaced "verify the identity of the resource owner" with "authenticate"
+* Clarified refresh token rotation to match RFC6819
+* Added appendix to hold application/x-www-form-urlencoded examples
+* Fixed references to entries in appendix
+* Incorporated new "Phishing via AS" section from Security BCP
+* Rephrase description of the motivation for client authentication
+* Moved "scope" parameter in token request into specific grant types to match OAuth 2.0
+* Updated Clickjacking and Open Redirection description from the latest version of the Security BCP
+* Moved normative requirements out of authorization code security considerations section
+* Security considerations clarifications, and removed a duplicate section
+
+-07
+
+* Removed "third party" from abstract
+* Added MFA and passwordless as additional motiviations in introduction
+* Mention PAR as one way redirect URI registration can happen
+* Added a reference to requiring CORS headers on the token endpoint
+* Updated reference to OMAP extension
+* Fixed numbering in sequence diagram
+
+-06
+
+* Removed "credentialed client" term
+* Simplified definition of "confidential" and "public" clients
+* Incorporated the iss response parameter referencing RFC9207
+* Added section on access token validation by the RS
+* Removed requirement for authorization servers to support all 3 redirect methods for native apps
+* Fixes for some references
+* Updates HTTP references to RFC 9110
+* Clarifies "authorization grant" term
+* Clarifies client credential grant usage
+* Clean up authorization code diagram
+* Updated reference for application/x-www-form-urlencoded and removed outdated note about it not being in the IANA registry
+
+-05
+
+* Added a section about the removal of the implicit flow
+* Moved many normative requirements from security considerations into the appropriate inline sections
+* Reorganized and consolidated TLS language
+* Require TLS on redirect URIs except for localhost/custom URL scheme
+* Updated refresh token guidance to match security BCP
+
+-04
+
+* Added explicit mention of not sending access tokens in URI query strings
+* Clarifications on definition of client types
+* Consolidated text around loopback vs localhost
+* Editorial clarifications throughout the document
+
+-03
+
+* refactoring to collect all the grant types under the same top-level header in section 4
+* Better split normative and security consideration text into the appropriate places, both moving text that was really security considerations out of the main part of the document, as well as pulling normative requirements from the security considerations sections into the appropriate part of the main document
+* Incorporated many of the published errata on RFC6749
+* Updated references to various RFCs
+* Editorial clarifications throughout the document
+
+-02
+
+-01
+
+-00
+
+* initial revision
+
