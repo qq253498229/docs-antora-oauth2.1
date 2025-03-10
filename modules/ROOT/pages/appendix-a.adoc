@@ -1,6 +1,6 @@
 = 附录A. 增强型巴科斯范式（ABNF）语法
 
-本节使用[{RFC5234}]中的符号为本规范中定义的元素提供增强型巴科斯范式（ABNF）语法描述。以下ABNF根据Unicode代码点[xref:references.adoc#W3C.REC-xml-20081126[W3C.REC-xml-20081126]]进行定义；这些字符通常采用UTF-8编码。元素按首次定义的顺序呈现。
+本节使用[{RFC5234}]中的符号为本规范中定义的元素提供增强型巴科斯范式（ABNF）语法描述。以下ABNF根据Unicode代码点[xref:12-references.adoc#W3C.REC-xml-20081126[W3C.REC-xml-20081126]]进行定义；这些字符通常采用UTF-8编码。元素按首次定义的顺序呈现。
 
 以下部分定义中使用了来自[{RFC3986}]的“URI引用”定义。
 
@@ -15,7 +15,7 @@ NQSCHAR    = %x20-21 / %x23-5B / %x5D-7E
 [[client_id-syntax]]
 == A.1. "client_id" 语法
 
-client_id 元素定义在章节 2.4.1:
+client_id 元素定义在 xref:2-client-registration.adoc#client-secret[章节 2.4.1]:
 
 ----
 client-id     = *VSCHAR
@@ -24,7 +24,7 @@ client-id     = *VSCHAR
 [[client_secret-syntax]]
 == A.2. "client_secret" 语法
 
-client_secret 元素定义在章节 2.4.1:
+client_secret 元素定义在 xref:2-client-registration.adoc#client-secret[章节 2.4.1]:
 
 ----
 client-secret = *VSCHAR
@@ -33,7 +33,7 @@ client-secret = *VSCHAR
 [[response_type-syntax]]
 == A.3. "response_type" 语法
 
-response_type 元素定义在章节 4.1.1 和章节 6.4:
+response_type 元素定义在 xref:4-grant-types.adoc#authorization-request[章节 4.1.1] 和 xref:6-extensibility.adoc#defining-new-authorization-e[章节 6.4]:
 
 ----
 response-type = response-name *( SP response-name )
@@ -44,7 +44,7 @@ response-char = "_" / DIGIT / ALPHA
 [#scope-syntax]
 == A.4. "scope" 语法
 
-scope 元素定义在章节 1.4.1:
+scope 元素定义在 xref:1-introduction.adoc#access-token-scope[章节 1.4.1]:
 
 ----
  scope       = scope-token *( SP scope-token )
@@ -54,7 +54,7 @@ scope 元素定义在章节 1.4.1:
 [[state-syntax]]
 == A.5. "state" 语法
 
-state 元素定义在章节 4.1.1, 章节 4.1.2, 和章节 4.1.2.1:
+state 元素定义在 xref:4-grant-types.adoc#authorization-request[章节 4.1.1], xref:4-grant-types.adoc#authorization-response[章节 4.1.2], 和 xref:4-grant-types.adoc#error-response-2[章节 4.1.2.1]:
 
 ----
  state      = 1*VSCHAR
@@ -63,7 +63,7 @@ state 元素定义在章节 4.1.1, 章节 4.1.2, 和章节 4.1.2.1:
 [[redirect_uri-syntax]]
 == A.6. "redirect_uri" 语法
 
-redirect_uri 元素定义在章节 4.1.1, 和章节 4.1.3:
+redirect_uri 元素定义在 xref:4-grant-types.adoc#authorization-request[章节 4.1.1], 和 xref:4-grant-types.adoc#token-endpoint-extension[章节 4.1.3]:
 
 ----
  redirect-uri      = URI-reference
@@ -72,7 +72,7 @@ redirect_uri 元素定义在章节 4.1.1, 和章节 4.1.3:
 [#error-syntax]
 == A.7. "error" 语法
 
-error 元素定义在章节 4.1.2.1, 章节 3.2.4, 7.2, 和 8.5:
+error 元素定义在 xref:4-grant-types.adoc#error-response-2[章节 4.1.2.1], xref:3-protocol-endpoints.adoc#error-response[章节 3.2.4], xref:7-security-considerations.adoc#client-authentication-3[7.2], 和 xref:8-native-applications.adoc#security-considerations-in-[8.5]:
 
 ----
  error             = 1*NQSCHAR
@@ -81,7 +81,7 @@ error 元素定义在章节 4.1.2.1, 章节 3.2.4, 7.2, 和 8.5:
 [#error_description-syntax]
 == A.8. "error_description" 语法
 
-error_description 元素定义在章节 4.1.2.1, 章节 3.2.4, 和章节 5.3:
+error_description 元素定义在 xref:4-grant-types.adoc#error-response-2[章节 4.1.2.1], xref:3-protocol-endpoints.adoc#error-response[章节 3.2.4], 和 xref:5-resource-requests.adoc#error-response-3[章节 5.3]:
 
 ----
  error-description = 1*NQSCHAR
@@ -90,7 +90,7 @@ error_description 元素定义在章节 4.1.2.1, 章节 3.2.4, 和章节 5.3:
 [#error_uri-syntax]
 == A.9. "error_uri" 语法
 
-error_uri 元素定义在章节 4.1.2.1, 章节 3.2.4, 和 7.2:
+error_uri 元素定义在 xref:4-grant-types.adoc#error-response-2[章节 4.1.2.1], xref:3-protocol-endpoints.adoc#error-response[章节 3.2.4], 和 xref:7-security-considerations.adoc#client-authentication-3[7.2]:
 
 ----
  error-uri         = URI-reference
@@ -99,7 +99,7 @@ error_uri 元素定义在章节 4.1.2.1, 章节 3.2.4, 和 7.2:
 [[grant_type-syntax]]
 == A.10. "grant_type" 语法
 
-The grant_type 元素定义在章节 3.2.2:
+The grant_type 元素定义在 xref:3-protocol-endpoints.adoc#token-request[章节 3.2.2]:
 
 ----
  grant-type = grant-name / URI-reference
@@ -110,7 +110,7 @@ The grant_type 元素定义在章节 3.2.2:
 [[code-syntax]]
 == A.11. "code" 语法
 
-code 元素定义在章节 4.1.3:
+code 元素定义在 xref:4-grant-types.adoc#token-endpoint-extension[章节 4.1.3]:
 
 ----
  code       = 1*VSCHAR
@@ -119,7 +119,7 @@ code 元素定义在章节 4.1.3:
 [[access_token-syntax]]
 == A.12. "access_token" 语法
 
-access_token 元素定义在章节 3.2.3:
+access_token 元素定义在 xref:3-protocol-endpoints.adoc#token-response[章节 3.2.3]:
 
 ----
  access-token = 1*VSCHAR
@@ -128,7 +128,7 @@ access_token 元素定义在章节 3.2.3:
 [[token_type-syntax]]
 == A.13. "token_type" 语法
 
-token_type 元素定义在章节 3.2.3, 和章节 6.1:
+token_type 元素定义在 xref:3-protocol-endpoints.adoc#token-response[章节 3.2.3], 和 xref:6-extensibility.adoc#vendor-specific-access-toke[章节 6.1]:
 
 ----
  token-type = type-name / URI-reference
@@ -139,7 +139,7 @@ token_type 元素定义在章节 3.2.3, 和章节 6.1:
 [[expires_in-syntax]]
 == A.14. "expires_in" 语法
 
-expires_in 元素定义在章节 3.2.3:
+expires_in 元素定义在 xref:3-protocol-endpoints.adoc#token-response[章节 3.2.3]:
 
 ----
  expires-in = 1*DIGIT
@@ -148,7 +148,7 @@ expires_in 元素定义在章节 3.2.3:
 [[refresh_token-syntax]]
 == A.15. "refresh_token" 语法
 
-refresh_token 元素定义在章节 3.2.3 和章节 4.3:
+refresh_token 元素定义在 xref:3-protocol-endpoints.adoc#token-response[章节 3.2.3] 和 xref:4-grant-types.adoc#refresh-token-grant[章节 4.3]:
 
 ----
  refresh-token = 1*VSCHAR
@@ -157,7 +157,7 @@ refresh_token 元素定义在章节 3.2.3 和章节 4.3:
 [[endpoint-parameter-syntax]]
 == A.16. 端点参数语法
 
-新端点参数的语法定义在章节 6.2:
+新端点参数的语法定义在 xref:6-extensibility.adoc#defining-new-endpoint-param[章节 6.2]:
 
 ----
  param-name = 1*name-char

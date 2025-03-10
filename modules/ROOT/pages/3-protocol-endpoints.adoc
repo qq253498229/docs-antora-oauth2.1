@@ -1,4 +1,4 @@
-= 协议端点
+= 3.协议端点
 
 授权过程使用两个授权服务器端点（HTTP资源）：
 
@@ -12,7 +12,7 @@
 并非每种授权许可类型都使用这两个端点。扩展许可类型可以根据需要定义其他端点。
 
 [[authorization-endpoint]]
-== 授权端点
+== 3.1.授权端点
 
 授权端点用于与资源所有者交互并获得授权许可。授权服务器必须先对资源所有者进行身份验证。授权服务器对资源所有者进行身份验证的方式（例如，用户名和密码登录、通行密钥、联合登录，或使用已建立的会话）不在本规范的范围内。
 
@@ -26,14 +26,14 @@
 
 本规范定义的请求和响应参数不得包含超过一次。未发送值的参数必须视为已从请求中省略。
 
-如果授权服务器重定向可能包含用户凭据的请求，则必须避免意外转发这些用户凭据（有关详细信息，请参见第7.5.4节）。
+如果授权服务器重定向可能包含用户凭据的请求，则必须避免意外转发这些用户凭据（有关详细信息，请参见 xref:7-security-considerations.adoc#http-307-redirect[第7.5.4节]）。
 
-授权端点不得支持跨源资源共享[xref:references.adoc#WHATWG.CORS[WHATWG.CORS]]，因为客户端不直接访问此端点，而是将用户代理重定向到该端点。
+授权端点不得支持跨源资源共享[xref:12-references.adoc#WHATWG.CORS[WHATWG.CORS]]，因为客户端不直接访问此端点，而是将用户代理重定向到该端点。
 
 [[token-endpoint]]
-== 令牌端点
+== 3.2.令牌端点
 
-客户端使用令牌端点通过如第4节和第4.3节所述的授权来获取访问令牌。
+客户端使用令牌端点通过如 xref:4-grant-types.adoc[第4节] 和 xref:4-grant-types.adoc#refresh-token-grant[第4.3节]所述的授权来获取访问令牌。
 
 本规范不涉及客户端获取令牌端点URL的方式，但URL通常会在服务文档中提供，并在客户端开发期间进行配置，或者在授权服务器的元数据文档[{RFC8414}]中提供，并在运行时通过程序获取。
 
@@ -45,12 +45,12 @@
 
 未发送值的参数必须视为已从请求中省略。本规范定义的请求和响应参数在请求中不得重复出现。
 
-希望支持基于浏览器的应用程序（仅在客户端JavaScript中运行且无法访问支持的后端服务器的应用程序）的授权服务器需要确保令牌端点支持必要的CORS[xref:references.adoc#WHATWG.CORS[WHATWG.CORS]]头，以便应用程序能够看到响应。如果授权服务器向应用程序提供其他端点，如元数据URL、动态客户端注册、吊销、内省、发现或用户信息端点，这些端点也可以由基于浏览器的应用程序访问，并且也需要定义CORS头以允许访问。有关详细信息，请参阅[xref:references.adoc#I-D.ietf-oauth-browser-based-apps[I-D.ietf-oauth-browser-based-apps]]。
+希望支持基于浏览器的应用程序（仅在客户端JavaScript中运行且无法访问支持的后端服务器的应用程序）的授权服务器需要确保令牌端点支持必要的CORS[xref:12-references.adoc#WHATWG.CORS[WHATWG.CORS]]头，以便应用程序能够看到响应。如果授权服务器向应用程序提供其他端点，如元数据URL、动态客户端注册、吊销、内省、发现或用户信息端点，这些端点也可以由基于浏览器的应用程序访问，并且也需要定义CORS头以允许访问。有关详细信息，请参阅[xref:12-references.adoc#I-D.ietf-oauth-browser-based-apps[I-D.ietf-oauth-browser-based-apps]]。
 
 [[client-authentication-2]]
-=== 客户端认证
+=== 3.2.1.客户端认证
 
-机密客户端在向令牌端点发出请求时，必须按照第2.4节所述对授权服务器进行认证。
+机密客户端在向令牌端点发出请求时，必须按照 xref:2-client-registration.adoc#client-authentication[第2.4节]所述对授权服务器进行认证。
 
 客户端认证用于：
 
@@ -59,7 +59,7 @@
 * 实施身份验证管理最佳实践，这要求定期轮换凭据。轮换一组完整的刷新令牌可能具有挑战性，而轮换一组客户端凭据则容易得多。
 
 [[token-request]]
-=== 令牌请求
+=== 3.2.2.令牌请求
 
 客户端通过使用 xref:appendix-c.adoc#form-encoded-serialization[附录C.2]中的表单编码序列化格式，并在HTTP请求内容中使用UTF-8字符编码，发送以下参数向令牌端点发出请求：
 
@@ -69,7 +69,7 @@
 *“client_id”*::
 可选项。当使用依赖于该参数的客户端身份验证形式时，或当grant_type要求识别公共客户端时，需要客户端标识符。
 
-保密客户端必须按照第3.2.1节中的描述向授权服务器进行身份验证。
+保密客户端必须按照 <<client-authentication-2,第3.2.1节>>中的描述向授权服务器进行身份验证。
 
 例如，客户端发出以下HTTP请求（仅为了显示目的而添加了额外的换行符）：
 
@@ -94,11 +94,11 @@ grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA
 此外，还适用并指定了与各自授权类型相关的特定处理规则。
 
 [[token-response]]
-=== Token 响应
+=== 3.2.3.Token 响应
 
 如果访问令牌请求有效且已授权，授权服务器将颁发一个访问令牌和一个可选的刷新令牌。
 
-如果请求客户端身份验证失败或无效，授权服务器将按照第 3.2.4 节所述返回错误响应。
+如果请求客户端身份验证失败或无效，授权服务器将按照 xref:3-protocol-endpoints.adoc#error-response[第3.2.4节]所述返回错误响应。
 
 授权服务器通过根据 xref:appendix-c.adoc#json-serialization[附录 C.3] 创建一个 HTTP 响应来颁发访问令牌和一个可选的刷新令牌，使用 [{RFC8259}] 中定义的 application/json 媒体类型，并包含以下参数和一个 HTTP 200（OK）状态码：
 
@@ -106,13 +106,13 @@ grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA
 必填。授权服务器颁发的访问令牌。
 
 *"token_type"*::
-必填。如第 1.4 节所述颁发的访问令牌的类型。值不区分大小写。
+必填。如 xref:1-introduction.adoc#access-token[第1.4节]所述颁发的访问令牌的类型。值不区分大小写。
 
 *"expires_in"*::
 建议填写。一个 JSON 数字，表示访问令牌的生存时间（秒）。例如，值 3600 表示访问令牌将在响应生成后的一小时内过期。如果省略，授权服务器应通过其他方式提供过期时间或记录默认值。
 
 *"scope"*::
-如果与客户端请求的范围相同，则为建议填写；否则为必填。如第 1.4.1 节所述的访问令牌的范围。
+如果与客户端请求的范围相同，则为建议填写；否则为必填。如 xref:1-introduction.adoc#access-token-scope[第1.4.1节]所述的访问令牌的范围。
 
 *"refresh_token"*::
 可选。刷新令牌，可用于根据在相应令牌请求中传递的授权获取新的访问令牌。
@@ -146,12 +146,12 @@ Cache-Control: no-store
 客户端必须忽略响应中未识别的值名称。从授权服务器接收到的令牌和其他值的大小未定义。客户端应避免对值的大小做出假设。授权服务器应该记录其发出的任何值的大小。
 
 [[error-response]]
-=== 错误响应
+=== 3.2.4.错误响应
 
 授权服务器以 HTTP 400（Bad Request）状态码（除非另有规定）进行响应，并在响应中包含以下参数：
 
 *"error"*:::
-必填。从以下选项中选择一个 ASCII [xref:references.adoc#USASCII[USASCII]] 错误代码：
+必填。从以下选项中选择一个 ASCII [xref:12-references.adoc#USASCII[USASCII]] 错误代码：
 
 *"invalid_request"*::
 请求缺少必需参数、包含不受支持的参数值（授权类型除外）、重复参数、包含多个凭据、使用多种客户端身份验证机制、包含 code_verifier 但在授权请求中未发送 code_challenge，或以其他方式格式错误。
@@ -174,7 +174,7 @@ Cache-Control: no-store
 error参数的值必须不包含 %x20-21 / %x23-5B / %x5D-7E 集合之外的字符。
 
 *"error_description"*:::
-可选。提供附加信息的人类可读ASCII [xref:references.adoc#USASCII[USASCII]]文本，用于帮助客户端开发人员理解发生的错误。error_description参数的值必须不包含%x20-21 / %x23-5B / %x5D-7E集合之外的字符。
+可选。提供附加信息的人类可读ASCII [xref:12-references.adoc#USASCII[USASCII]]文本，用于帮助客户端开发人员理解发生的错误。error_description参数的值必须不包含%x20-21 / %x23-5B / %x5D-7E集合之外的字符。
 
 *"error_uri"*:::
 可选。一个URI，用于标识包含有关错误信息的可读网页，以便为客户端开发人员提供有关错误的附加信息。error_uri参数的值必须符合URI引用语法，因此必须不包含%x21 / %x23-5B / %x5D-7E集合之外的字符。

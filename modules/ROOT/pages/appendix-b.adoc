@@ -1,8 +1,8 @@
 = 附录B. 使用application/x-www-form-urlencoded媒体类型
 
-在[{RFC6749}]发布时，application/x-www-form-urlencoded媒体类型已在[xref:references.adoc#W3C.REC-html401-19991224[W3C.REC-html401-19991224]]的第17.13.4节中定义，但尚未在IANA MIME媒体类型注册表（http://www.iana.org/assignments/media-types）中注册。此外，该定义不完整，因为它没有考虑非US-ASCII字符。
+在[{RFC6749}]发布时，application/x-www-form-urlencoded媒体类型已在[xref:12-references.adoc#W3C.REC-html401-19991224[W3C.REC-html401-19991224]]的第17.13.4节中定义，但尚未在IANA MIME媒体类型注册表（http://www.iana.org/assignments/media-types）中注册。此外，该定义不完整，因为它没有考虑非US-ASCII字符。
 
-在使用此媒体类型生成内容时，为解决这一缺陷，名称和值必须首先使用UTF-8字符编码方案[{RFC3629}]进行编码；然后，所得八位字节序列需要使用[xref:references.adoc#W3C.REC-html401-19991224[W3C.REC-html401-19991224]]中定义的转义规则进行进一步编码。
+在使用此媒体类型生成内容时，为解决这一缺陷，名称和值必须首先使用UTF-8字符编码方案[{RFC3629}]进行编码；然后，所得八位字节序列需要使用[xref:12-references.adoc#W3C.REC-html401-19991224[W3C.REC-html401-19991224]]中定义的转义规则进行进一步编码。
 
 在从使用此媒体类型的内容解析数据时，通过对名称/值编码进行反向处理而得到的名称和值需要被视为八位字节序列，并使用UTF-8字符编码方案进行解码。
 

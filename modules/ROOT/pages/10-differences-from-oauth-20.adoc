@@ -1,0 +1,36 @@
+= 10.与OAuth 2.0的不同之处
+
+本草案整合了OAuth 2.0[{RFC6749}]、面向原生应用的OAuth 2.0[{RFC8252}]、用于代码交换的证明密钥[{RFC7636}]、面向浏览器应用的OAuth 2.0[xref:12-references.adoc#I-D.ietf-oauth-browser-based-apps[I-D.ietf-oauth-browser-based-apps]]、OAuth安全最佳当前实践[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]和承载令牌使用[RFC6750]中的功能。
+
+如果后续草案更新或废弃了原始[{RFC6749}]中的功能，则本草案中的该功能将按照后续草案中描述的规范性更改进行更新，或完全删除。
+
+下面列出了与OAuth 2.0相比的非规范性更改列表：
+
+* 授权码授予扩展了PKCE [{RFC7636}]的功能，因此根据本规范使用授权码授予的默认方法需要添加PKCE参数。
+* 重定向URI必须根据[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第4.1.3节使用精确字符串匹配进行比较。
+* 根据[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第2.1.2节，本规范中省略了隐式授予（response_type=token）。
+* 根据[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第2.4节，本规范中省略了资源所有者密码凭据授予。
+* 根据[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第4.3.2节，承载令牌的使用省略了在URI查询字符串中使用承载令牌。
+* 公共客户端的刷新令牌必须根据[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第4.13.2节进行发送方约束或一次性使用。
+* 包含授权码的令牌端点请求不再包含redirect_uri参数。
+
+[[removal-of-the-oauth-20-imp]]
+== 10.1.移除OAuth 2.0隐式授予
+
+OAuth 2.0隐式授予已从OAuth 2.1中省略，因为它已在[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]中被弃用。
+
+移除隐式授予的目的是不再在授权响应中颁发访问令牌，因为这些令牌容易泄露和注入，并且无法对客户端进行发送方约束。此行为是由使用response_type=token参数的客户端指示的。在OAuth 2.1中，已不再定义此response_type参数的值。
+
+移除response_type=token不会影响授权端点返回其他工件的其他扩展响应类型，例如，由[{OpenID}]定义的response_type=id_token。
+
+[[redirect-uri-parameter-in-t]]
+== 10.2.令牌请求中的重定向URI参数
+
+在OAuth 2.0中，授权码流程（[{RFC6749}]的第4.1.3节）中向令牌端点的请求包含一个可选的redirect_uri参数。该参数的目的是防止授权码注入攻击，如果原始授权请求中发送了redirect_uri参数，则必须包含它。如果为特定客户端注册了多个重定向URI，则授权请求才需要redirect_uri参数。然而，在实际操作中，即使只注册了一个重定向URI，许多授权服务器实现也要求授权请求中包含redirect_uri参数，从而导致在令牌端点也需要该参数。
+
+在OAuth 2.1中，通过code_challenge和code_verifier参数来防止授权码注入，这使得在令牌请求中包含redirect_uri参数没有任何意义，因此已将其删除。
+
+对于希望同时支持OAuth 2.0和OAuth 2.1客户端的授权服务器，为了向后兼容，授权服务器必须允许客户端在令牌请求（xref:4-grant-types.adoc#token-endpoint-extension[第4.1.3节]）中发送redirect_uri参数，并且必须按照[{RFC6749}]中所述强制执行该参数。授权服务器可以使用请求中的client_id来确定是否对特定客户端强制执行此行为，因为该服务器知道它将使用旧的OAuth 2.0行为。
+
+仅遵循OAuth 2.1建议的客户端不会在令牌请求中发送redirect_uri，因此将与期望在令牌请求中收到该参数的授权服务器不兼容。
+

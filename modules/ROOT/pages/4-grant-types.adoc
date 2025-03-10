@@ -1,4 +1,4 @@
-= 授权类型
+= 4.授权类型
 
 为了请求访问令牌，客户端从资源所有者处获得授权。本规范定义了以下授权类型：
 
@@ -9,7 +9,7 @@
 本规范还提供了一种用于定义其他授权类型的扩展机制。
 
 [#authorization-code-grant]
-== 授权码授权类型
+== 4.1.授权码授权类型
 
 授权码授权类型用于获取访问令牌和刷新令牌。
 
@@ -60,7 +60,7 @@
 （5）授权服务器在可能的情况下对客户端进行身份验证，验证授权代码，验证代码验证器，并确保收到的重定向URI与步骤（3）中用于重定向客户端的URI相匹配。如果有效，授权服务器将返回访问令牌，以及可选的刷新令牌。
 
 [[authorization-request]]
-=== 授权请求
+=== 4.1.1.授权请求
 
 要开始授权请求，客户端通过向授权服务器的授权端点URI添加参数来构建授权请求URI。客户端最终会将用户代理重定向到这个URI以发起请求。
 
@@ -75,22 +75,22 @@
 
 一些扩展响应类型由[{OpenID}]定义。
 
-如果授权请求缺少response_type参数，或者响应类型无法理解，授权服务器必须按照4.1.2.1节的描述返回错误响应。
+如果授权请求缺少response_type参数，或者响应类型无法理解，授权服务器必须按照 xref:4-grant-types.adoc#error-response-2[4.1.2.1节]的描述返回错误响应。
 
 *"client_id"*::
-必需。如第2.2节所述的客户端标识符。
+必需。如 xref:2-client-registration.adoc#client-identifier[第2.2节]所述的客户端标识符。
 
 *"code_challenge"*::
-必需或建议（见第7.5.1节）。代码挑战。
+必需或建议（见 xref:7-security-considerations.adoc#authorization-code-injectio[第7.5.1节]）。代码挑战。
 
 *"code_challenge_method"*::
 可选，如果请求中不存在则默认为plain。代码验证器转换方法为S256或plain。
 
 *"redirect_uri"*::
-如果此客户端仅注册了一个重定向URI，则为可选。如果此客户端注册了多个重定向URI，则为必需。见第2.3.2节。
+如果此客户端仅注册了一个重定向URI，则为可选。如果此客户端注册了多个重定向URI，则为必需。见 xref:2-client-registration.adoc#multiple-redirect-uris[第2.3.2节]。
 
 *"scope"*::
-可选。如第1.4.1节所述的访问请求范围。
+可选。如 xref:1-introduction.adoc#access-token-scope[第1.4.1节]所述的访问请求范围。
 
 *"state"*::
 可选。客户端用于在请求和回调之间维持状态的不透明值。授权服务器在将用户代理重定向回客户端时包含此值。
@@ -108,7 +108,7 @@ ALPHA = %x41-5A / %x61-7A +
 DIGIT = %x30-39
 ----
 
-客户端应该使用不会在授权请求中暴露code_verifier的代码挑战方法。否则，能够读取授权请求的攻击者（参见[xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]中的攻击者A4）可能会破坏此机制提供的安全性。当前，S256是唯一的一种方法。
+客户端应该使用不会在授权请求中暴露code_verifier的代码挑战方法。否则，能够读取授权请求的攻击者（参见[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]中的攻击者A4）可能会破坏此机制提供的安全性。当前，S256是唯一的一种方法。
 
 注意：code_verifier应该具有足够的熵，以使猜测其值变得不切实际。建议使用合适的随机数生成器的输出来创建一个32八位字节序列。然后，对该八位字节序列进行base64url编码，以生成一个43八位字节的URL安全字符串，用作code_verifier。
 
@@ -135,7 +135,7 @@ code_challenge和code_verifier属性是从OAuth 2.0扩展“用于代码交换�
 
 授权服务器必须支持code_challenge和code_verifier参数。
 
-客户端必须使用code_challenge和code_verifier，授权服务器必须强制执行其使用，但第7.5.1节中描述的情况除外。在这种情况下，仍建议使用和强制执行以下描述的code_challenge和code_verifier。
+客户端必须使用code_challenge和code_verifier，授权服务器必须强制执行其使用，但 xref:7-security-considerations.adoc#authorization-code-injectio[第7.5.1节]中描述的情况除外。在这种情况下，仍建议使用和强制执行以下描述的code_challenge和code_verifier。
 
 state和scope参数不应以明文形式包含敏感的客户端或资源所有者信息，因为它们可能通过不安全的通道传输或以不安全的方式存储。
 
@@ -153,14 +153,14 @@ Host: server.example.com
 
 授权服务器验证请求，以确保所有必需参数都存在且有效。
 
-特别是，如果请求中存在redirect_uri，授权服务器必须验证它，确保它与客户端注册期间先前建立的已注册重定向URI之一匹配（第2节）。在比较两个URI时，授权服务器必须确保两个URI相等，有关详细信息，请参阅[{RFC3986}]的第6.2.1节“简单字符串比较”。
+特别是，如果请求中存在redirect_uri，授权服务器必须验证它，确保它与客户端注册期间先前建立的已注册重定向URI之一匹配（xref:2-client-registration.adoc[第2节]）。在比较两个URI时，授权服务器必须确保两个URI相等，有关详细信息，请参阅[{RFC3986}]的第6.2.1节“简单字符串比较”。
 
 如果请求有效，授权服务器对资源所有者进行身份验证，并获得授权决定（通过询问资源所有者或通过其他方式建立批准）。
 
 做出决定后，授权服务器通过使用HTTP重定向响应或通过用户代理可用的其他手段，将用户代理定向到提供的客户端重定向URI。
 
 [[authorization-response]]
-=== 授权响应
+=== 4.1.2.授权响应
 
 如果资源所有者授予访问请求，授权服务器将生成一个授权码，并通过向重定向URI的查询组件添加以下参数（使用 xref:appendix-c.adoc#query-string-serialization[附录C.1]中描述的查询字符串序列化方式）， 将其传递给客户端，除非扩展中另有规定：
 
@@ -171,7 +171,7 @@ Host: server.example.com
 如果客户端授权请求中存在state参数，则为必填项。其值为从客户端接收到的确切值。
 
 *“iss”*::
-可选。授权服务器的标识符，如果客户端与多个授权服务器交互，客户端可以使用该标识符来防止混淆攻击。有关此参数何时必要以及客户端如何使用它来防止混淆攻击的更多详细信息，请参见第7.13节和[{RFC9207}]。
+可选。授权服务器的标识符，如果客户端与多个授权服务器交互，客户端可以使用该标识符来防止混淆攻击。有关此参数何时必要以及客户端如何使用它来防止混淆攻击的更多详细信息，请参见 xref:7-security-considerations.adoc#authorization-server-mix-up[第7.13节]和[{RFC9207}]。
 
 例如，授权服务器通过发送以下HTTP响应来重定向用户代理：
 
@@ -187,14 +187,14 @@ HTTP/1.1 302 Found
 
 服务器将code_challenge与发出的代码相关联的具体方法不在本规范的范围内。代码挑战可以存储在服务器上并与该处的代码相关联。code_challenge和code_challenge_method值可以以加密形式存储在代码中，但服务器不得将code_challenge值以授权服务器之外的其他实体可以提取的形式包含在响应参数中。
 
-客户端必须防止攻击者将授权码注入（重放）到授权响应中。使用code_challenge和code_verifier可以防止授权码注入，因为授权服务器将拒绝具有不匹配code_verifier的令牌请求。有关更多详细信息，请参阅第7.5.1节。
+客户端必须防止攻击者将授权码注入（重放）到授权响应中。使用code_challenge和code_verifier可以防止授权码注入，因为授权服务器将拒绝具有不匹配code_verifier的令牌请求。有关更多详细信息，请参阅 xref:7-security-considerations.adoc#authorization-code-injectio[第7.5.1节]。
 
 [[error-response-2]]
-==== 错误响应
+==== 4.1.2.1.错误响应
 
 如果请求由于缺少、无效或不匹配的重定向URI而失败，或者如果客户端标识符缺失或无效，授权服务器应通知资源所有者出现错误，并且不得自动将用户代理重定向到无效的重定向URI。
 
-授权服务器必须拒绝来自公共客户端且没有code_challenge的请求，并且必须拒绝来自其他客户端的此类请求，除非有合理保证表明客户端以其他方式缓解了授权码注入。有关详细信息，请参阅第7.5.1节。
+授权服务器必须拒绝来自公共客户端且没有code_challenge的请求，并且必须拒绝来自其他客户端的此类请求，除非有合理保证表明客户端以其他方式缓解了授权码注入。有关详细信息，请参阅 xref:7-security-considerations.adoc#authorization-code-injectio[第7.5.1节]。
 
 如果服务器不支持请求的代码挑战方法转换，授权端点必须返回授权错误响应，并将错误值设置为invalid_request。error_description或error_uri的响应应解释错误的性质，例如，不支持转换算法。
 
@@ -236,7 +236,7 @@ error参数的值不得包含%x20-21 / %x23-5B / %x5D-7E集合之外的字符。
 如果客户端授权请求中存在state参数，则为必填项。其值为从客户端接收到的确切值。
 
 *"iss"*:::
-可选。授权服务器的标识符。有关详细信息，请参阅上面的第4.1.2节。
+可选。授权服务器的标识符。有关详细信息，请参阅上面的 xref:4-grant-types.adoc#authorization-response[第4.1.2节]。
 
 例如，授权服务器通过发送以下HTTP响应来重定向用户代理：
 
@@ -247,11 +247,11 @@ Location: https://client.example.com/cb?error=access_denied
 ----
 
 [[token-endpoint-extension]]
-=== Token端点扩展
+=== 4.1.3.Token端点扩展
 
 在token端点，授权授予类型通过grant_type值的authorization_code进行标识。
 
-如果设置了此值，则除了第3.2.2节之外，还支持以下额外的token请求参数：
+如果设置了此值，则除了 xref:3-protocol-endpoints.adoc#token-request[第3.2.2节]之外，还支持以下额外的token请求参数：
 
 *“code”*::
 必需。从授权服务器接收到的授权码。
@@ -260,11 +260,11 @@ Location: https://client.example.com/cb?error=access_denied
 如果授权请求中包含了code_challenge参数，则为必需。否则不得使用。原始的code verifier字符串。
 
 *“client_id”*::
-如果客户端未按照第3.2.1节的描述对授权服务器进行身份验证，则为必需。
+如果客户端未按照 xref:3-protocol-endpoints.adoc#client-authentication-2[第3.2.1节]的描述对授权服务器进行身份验证，则为必需。
 
 授权服务器对于给定的授权码，必须仅返回一次访问令牌。
 
-如果使用与之前成功的token请求中相同的授权码发出第二个有效的token请求，授权服务器必须拒绝该请求，并且（在可能的情况下）应撤销之前基于该授权码发出的所有访问令牌和刷新令牌。有关更多详细信息，请参阅第7.5.3节。
+如果使用与之前成功的token请求中相同的授权码发出第二个有效的token请求，授权服务器必须拒绝该请求，并且（在可能的情况下）应撤销之前基于该授权码发出的所有访问令牌和刷新令牌。有关更多详细信息，请参阅 xref:7-security-considerations.adoc#reuse-of-authorization-code[第7.5.3节]。
 
 例如，客户端发出以下HTTP请求（仅为了显示目的而添加了额外的换行符）：
 
@@ -281,7 +281,7 @@ grant_type=authorization_code
 &code_verifier=3641a2d12d66101249cdf7a79c000c1f8c05d2aafcf14bf146497bed
 ----
 
-除了第3.2.2节中的处理规则外，授权服务器必须：
+除了 xref:3-protocol-endpoints.adoc#token-request[第3.2.2节]中的处理规则外，授权服务器必须：
 
 * 确保授权码已颁发给经过身份验证的机密客户端，或者如果客户端是公开的，则确保该代码已颁发给请求中的client_id，
 
@@ -293,10 +293,10 @@ grant_type=authorization_code
 
 * 如果与令牌请求中的授权码相关联的授权请求中没有code_challenge，则授权服务器必须拒绝令牌请求。
 
-有关令牌请求中redirect_uri参数与OAuth 2.0客户端向后兼容的详细信息，请参阅第10.2节。
+有关令牌请求中redirect_uri参数与OAuth 2.0客户端向后兼容的详细信息，请参阅 xref:10-differences-from-oauth-20.adoc#redirect-uri-parameter-in-t[第10.2节]。
 
 [[client-credentials-grant]]
-== 客户端凭据授权
+== 4.2.客户端凭据授权
 
 当客户端请求访问其控制下的受保护资源，或之前已与授权服务器安排好的另一个资源所有者的受保护资源时（其方法超出本规范的范围），客户端可以仅使用其客户端凭据（或其他支持的身份验证手段）请求访问令牌。
 
@@ -321,14 +321,14 @@ grant_type=authorization_code
 （2）授权服务器对客户端进行身份验证，如果有效，则颁发访问令牌。
 
 [[token-endpoint-extension-2]]
-=== 令牌端点扩展
+=== 4.2.1.令牌端点扩展
 
 在令牌端点，客户端凭据授权类型通过grant_type值的client_credentials进行标识。
 
-如果设置了此值，则除了第3.2.2节之外，还支持以下额外的令牌请求参数：
+如果设置了此值，则除了 xref:3-protocol-endpoints.adoc#token-request[第3.2.2节]之外，还支持以下额外的令牌请求参数：
 
 *“scope”*::
-可选。如第1.4.1节所述，访问请求的范围。
+可选。如 xref:1-introduction.adoc#access-token-scope[第1.4.1节]所述，访问请求的范围。
 
 例如，客户端使用传输层安全性发出以下HTTP请求（仅为了显示目的而添加了额外的换行符）：
 
@@ -346,30 +346,30 @@ grant_type=client_credentials
 授权服务器必须对客户端进行身份验证。
 
 [[refresh-token-grant]]
-== 刷新令牌授予
+== 4.3.刷新令牌授予
 
 刷新令牌是授权服务器颁发给客户端的凭据，客户端可以使用它基于现有的授权来获取新的（有效的）访问令牌。客户端使用此选项的原因可能是先前的访问令牌已过期，或者客户端先前获得的访问令牌的范围比相应授权所批准的范围更窄，而后来在同一授权下需要具有不同范围的访问令牌。
 
 刷新令牌在传输和存储过程中必须保密，并且只能在授权服务器和颁发刷新令牌的客户端之间共享。授权服务器必须维护刷新令牌与其颁发客户端之间的绑定关系。
 
-每当可以验证客户端身份时，授权服务器必须验证刷新令牌与客户端身份之间的绑定关系。当无法进行客户端身份验证时，授权服务器应该颁发受发送方约束的刷新令牌，或按照第4.3.1节所述使用刷新令牌轮换。
+每当可以验证客户端身份时，授权服务器必须验证刷新令牌与客户端身份之间的绑定关系。当无法进行客户端身份验证时，授权服务器应该颁发受发送方约束的刷新令牌，或按照 xref:4-grant-types.adoc#token-endpoint-extension-3[第4.3.1节]所述使用刷新令牌轮换。
 
 授权服务器必须确保未经授权的方无法生成、修改或猜测以产生有效的刷新令牌。
 
 [[token-endpoint-extension-3]]
-=== 令牌端点扩展
+=== 4.3.1.令牌端点扩展
 
 在令牌端点，刷新令牌授予类型通过值为 refresh_token 的 grant_type 参数进行标识。
 
-如果设置了此值，则除了第3.2.2节之外，还支持以下附加参数：
+如果设置了此值，则除了 xref:3-protocol-endpoints.adoc#token-request[第3.2.2节]之外，还支持以下附加参数：
 
 *“refresh_token”*::
 必需。颁发给客户端的刷新令牌。
 
 *“scope”*::
-可选。如第1.4.1节所述，访问请求的范围。请求的范围不得包含资源所有者最初未授予的任何范围，如果省略，则视为等于资源所有者最初授予的范围。
+可选。如 xref:1-introduction.adoc#access-token-scope[第1.4.1节]所述，访问请求的范围。请求的范围不得包含资源所有者最初未授予的任何范围，如果省略，则视为等于资源所有者最初授予的范围。
 
-由于刷新令牌通常是用于请求其他访问令牌的长期凭据，因此刷新令牌与其颁发的客户端绑定。机密客户端必须按照第3.2.1节的描述对授权服务器进行身份验证。
+由于刷新令牌通常是用于请求其他访问令牌的长期凭据，因此刷新令牌与其颁发的客户端绑定。机密客户端必须按照 xref:3-protocol-endpoints.adoc#client-authentication-2[第3.2.1节]的描述对授权服务器进行身份验证。
 
 例如，客户端使用传输层安全性（仅为了显示目的而添加了额外的换行符）发出以下HTTP请求：
 
@@ -384,7 +384,7 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 ----
 
-除了第3.2.2节中的处理规则外，授权服务器必须：
+除了 xref:3-protocol-endpoints.adoc#token-request[第3.2.2节]中的处理规则外，授权服务器必须：
 
 * 如果请求中包含了客户端身份验证，则确保刷新令牌是颁发给经过身份验证的客户端的，或者如果请求中包含了client_id，则确保刷新令牌是颁发给匹配客户端的
 
@@ -401,14 +401,14 @@ grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 实现注意事项：刷新令牌所属的授权授予可能被编码到刷新令牌本身中。这可以使授权服务器能够高效地确定刷新令牌所属的授权授予，进而确定所有需要撤销的刷新令牌。在这种情况下，授权服务器必须确保刷新令牌值的完整性，例如，通过使用签名。
 
 [[refresh-token-response]]
-=== 刷新令牌响应
+=== 4.3.2.刷新令牌响应
 
-如果有效且已授权，授权服务器将按照第3.2.3节的描述颁发访问令牌。
+如果有效且已授权，授权服务器将按照 xref:3-protocol-endpoints.adoc#token-response[第3.2.3节]的描述颁发访问令牌。
 
 授权服务器可以颁发一个新的刷新令牌，在这种情况下，客户端必须丢弃旧的刷新令牌，并用新的刷新令牌替换它。
 
 [[refresh-token-recommendatio]]
-=== 刷新令牌建议
+=== 4.3.3.刷新令牌建议
 
 在向客户端颁发新的刷新令牌后，授权服务器可以撤销旧的刷新令牌。如果颁发了新的刷新令牌，那么刷新令牌的范围必须与客户端在请求中包含的刷新令牌的范围相同。
 
@@ -421,7 +421,7 @@ grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 如果客户端已有一段时间未活动，即刷新令牌已有一段时间未用于获取新的访问令牌，那么刷新令牌应过期。过期时间由授权服务器自行决定。它可能是全局值，也可能是根据客户端策略或与刷新令牌关联的授权授予（及其敏感性）来确定的。
 
 [[extension-grants]]
-== 扩展授予
+== 4.4.扩展授予
 
 客户端通过使用绝对URI（由授权服务器定义）作为令牌端点的grant_type参数的值来指定授予类型，并通过添加任何必要的附加参数，来使用扩展授予类型。
 
@@ -439,5 +439,5 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code
 &client_id=C409020731
 ----
 
-如果访问令牌请求有效且已授权，授权服务器将按照第3.2.3节的描述颁发访问令牌和可选的刷新令牌。 如果请求未能通过客户端身份验证或无效，授权服务器将按照第3.2.4节的描述返回错误响应。
+如果访问令牌请求有效且已授权，授权服务器将按照 xref:3-protocol-endpoints.adoc#token-response[第3.2.3节]的描述颁发访问令牌和可选的刷新令牌。 如果请求未能通过客户端身份验证或无效，授权服务器将按照 xref:3-protocol-endpoints.adoc#error-response[第3.2.4节]的描述返回错误响应。
 

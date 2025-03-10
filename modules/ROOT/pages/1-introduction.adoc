@@ -1,4 +1,4 @@
-= 介绍
+= 1.介绍
 
 OAuth 通过将客户端的角色与资源所有者的角色分离，在客户端 - 服务器认证模型中引入了一个授权层。在 OAuth 中，客户端请求访问由资源所有者控制并由资源服务器托管的资源。客户端不是使用资源所有者的凭据来访问受保护的资源，而是获得一个访问令牌——一个代表特定访问属性（如范围和生命周期）的凭证。访问令牌由授权服务器在获得资源所有者的批准后发放给客户端。客户端使用访问令牌访问资源服务器托管的受保护资源。
 
@@ -21,10 +21,10 @@ OAuth 是一个授权协议，而不是一个认证协议。访问令牌代表�
 
 本规范是为与 HTTP [{RFC9110}] 一起使用而设计的。在除 HTTP 之外的任何协议上使用 OAuth 超出了本规范的范围。
 
-自 2012 年 10 月发布 OAuth 2.0 授权框架 [{RFC6749}] 以来，它已被 OAuth 2.0 适用于原生应用 [{RFC8252}]、OAuth 安全最佳实践 [xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]] 和适用于基于浏览器的应用程序的 OAuth 2.0 [xref:references.adoc#I-D.ietf-oauth-browser-based-apps[I-D.ietf-oauth-browser-based-apps]] 更新。OAuth 2.0 授权框架：承载令牌使用 [{RFC6750}] 也已通过 [xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]] 更新。本标准轨道规范整合了所有这些文档中的信息，并移除了在 [xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]] 中被发现不安全的功能。
+自 2012 年 10 月发布 OAuth 2.0 授权框架 [{RFC6749}] 以来，它已被 OAuth 2.0 适用于原生应用 [{RFC8252}]、OAuth 安全最佳实践 [xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]] 和适用于基于浏览器的应用程序的 OAuth 2.0 [xref:12-references.adoc#I-D.ietf-oauth-browser-based-apps[I-D.ietf-oauth-browser-based-apps]] 更新。OAuth 2.0 授权框架：承载令牌使用 [{RFC6750}] 也已通过 [xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]] 更新。本标准轨道规范整合了所有这些文档中的信息，并移除了在 [xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]] 中被发现不安全的功能。
 
 [[roles]]
-== 角色
+== 1.1.角色
 
 OAuth 定义了四个角色：
 
@@ -42,10 +42,10 @@ OAuth 定义了四个角色：
 
 资源所有者与授权服务器之间的交互（例如，最终用户如何在授权服务器上进行认证）也超出了本规范的范围，不过有一些例外，例如围绕提示最终用户同意的安全考虑。
 
-当资源所有者是最终用户时，用户将与客户端进行交互。当客户端是一个基于网络的应用程序时，用户将通过用户代理（如 [{RFC9110}] 第 3.5 节所述）与客户端进行交互。当客户端是一个本地应用程序时，用户将通过操作系统直接与客户端进行交互。更多细节请参阅第 xref:client-registration.adoc#client-types[2.1] 节。
+当资源所有者是最终用户时，用户将与客户端进行交互。当客户端是一个基于网络的应用程序时，用户将通过用户代理（如 [{RFC9110}] 第 3.5 节所述）与客户端进行交互。当客户端是一个本地应用程序时，用户将通过操作系统直接与客户端进行交互。更多细节请参阅 xref:2-client-registration.adoc#client-types[第2.1节]。
 
 [[protocol-flow]]
-== 协议流程
+== 1.2.协议流程
 
 [[figure-1]]
 .图 1：抽象协议流程
@@ -83,15 +83,15 @@ OAuth 定义了四个角色：
 
 6. **资源服务器验证访问令牌**。如果验证有效，资源服务器将处理请求。
 
-客户端从资源所有者处获得授权许可的首选方法（如步骤 (1) 和 (2) 所示）是使用授权服务器作为中介，这在 xref:grant-types.adoc#authorization-code-grant[第4.1节] 的 xref:grant-types.adoc#figure-3[图3] 中进行了说明。
+客户端从资源所有者处获得授权许可的首选方法（如步骤 (1) 和 (2) 所示）是使用授权服务器作为中介，这在 xref:4-grant-types.adoc#authorization-code-grant[第4.1节] 的 xref:4-grant-types.adoc#figure-3[图3] 中进行了说明。
 
 [[authorization-grant]]
-== 授权许可
+== 1.3.授权许可
 
 授权许可代表了资源所有者（访问其受保护资源）的授权，客户端使用此授权来获得访问令牌。 本规范定义了三种授权类型——授权码、刷新令牌和客户端凭据，以及用于定义其他类型的可扩展机制。
 
 [[authorization-code]]
-=== 授权码
+=== 1.3.1.授权码
 
 授权码是用于获得访问令牌的临时凭据。 客户端不是直接从资源所有者请求授权，而是引导资源所有者到授权服务器（通过其用户代理），授权服务器再将资源所有者带回到客户端，并附上授权码。 然后，客户端可以用授权码换取访问令牌。
 
@@ -100,7 +100,7 @@ OAuth 定义了四个角色：
 授权码提供了一些重要的安全优势，例如能够验证客户端，以及能够直接将访问令牌传输到客户端，而无需通过资源所有者的用户代理传递，从而可能将其暴露给其他人（包括资源所有者）。
 
 [[refresh-token]]
-=== 刷新令牌
+=== 1.3.2.刷新令牌
 
 刷新令牌是用于获取访问令牌的凭据。 授权服务器可以向客户端颁发刷新令牌，当当前访问令牌无效或过期时，或当需要获取具有相同或更窄范围的其他访问令牌时（访问令牌的生存期可能比资源所有者授权的生存期短，权限也可能更少），可以使用刷新令牌来获取新的访问令牌。 是否颁发刷新令牌由授权服务器自行决定，并且可以根据客户端的属性、请求的属性、授权服务器内的策略或任何其他标准来颁发。如果授权服务器颁发刷新令牌，则在颁发访问令牌时会包含它（即<<figure-2,图2>>中的步骤（2））。
 
@@ -150,12 +150,12 @@ OAuth 定义了四个角色：
 . 授权服务器对客户端进行身份验证并验证刷新令牌，如果有效，则颁发新的访问令牌（以及可选地颁发新的刷新令牌）。
 
 [[client-credentials]]
-=== 客户端凭证
+=== 1.3.3.客户端凭证
 
 当授权范围仅限于客户端控制下的受保护资源，或与授权服务器事先安排的受保护资源时，客户端凭证或其他形式的客户端身份验证（例如，用于签署JWT的私钥，如[{RFC7523}]所述）可用作授权授权码。当客户端基于与授权服务器事先安排的授权请求访问受保护资源时，将使用客户端凭证。
 
 [[access-token]]
-== 访问令牌
+== 1.4.访问令牌
 
 访问令牌是用于访问受保护资源的凭据。访问令牌是一个字符串，代表授权服务器颁发给客户端的授权。
 
@@ -176,7 +176,7 @@ OAuth 定义了四个角色：
 授权服务器必须确保访问令牌不能被未经授权的方生成、修改或猜测以产生有效的访问令牌。
 
 [[access-token-scope]]
-=== 访问令牌范围
+=== 1.4.1.访问令牌范围
 
 访问令牌旨在颁发给权限低于授予访问权限的用户的客户端。这被称为有限“范围”访问令牌。授权服务器和资源服务器可以使用此范围机制来限制特定客户端可以访问的资源类型或访问级别。
 
@@ -193,34 +193,34 @@ OAuth不定义任何范围值，相反，范围由授权服务器或OAuth的扩�
     scope-token = 1*( %x21 / %x23-5B / %x5D-7E )
 ----
 
-授权服务器可以根据授权服务器策略或资源所有者的指令，完全或部分忽略客户端请求的范围。如果颁发的访问令牌范围与客户端请求的范围不同，授权服务器必须在令牌响应（xref:protocol-endpoints.adoc#token-response[第3.2.3节]）中包含范围响应参数，以通知客户端实际授予的范围。
+授权服务器可以根据授权服务器策略或资源所有者的指令，完全或部分忽略客户端请求的范围。如果颁发的访问令牌范围与客户端请求的范围不同，授权服务器必须在令牌响应（xref:3-protocol-endpoints.adoc#token-response[第3.2.3节]）中包含范围响应参数，以通知客户端实际授予的范围。
 
 如果客户端在请求授权时省略了范围参数，授权服务器必须使用预定义的默认值处理请求，或者因范围无效而拒绝请求。授权服务器应该记录其范围要求和默认值（如果已定义）。
 
 [[bearer-tokens]]
-=== Bearer Tokens（持有者令牌）
+=== 1.4.2.Bearer Tokens（持有者令牌）
 
 Bearer Token是一种安全令牌，其特性是任何持有该令牌的一方（“持有者”）都可以以任何其他持有该令牌的一方所能使用的任何方式使用该令牌。使用Bearer Token不需要持有者证明拥有加密密钥材料（占有证明）。
 
 可以通过占有证明规范（如DPoP [{RFC9449}]和mTLS [{RFC8705}]）增强Bearer Token，以提供占有证明特性。
 
-为防止访问令牌泄露，客户端和资源服务器之间的通信交互必须利用 <<_通信安全,第1.5节>> 中所述的机密性和完整性保护。
+为防止访问令牌泄露，客户端和资源服务器之间的通信交互必须利用 <<communication-security,第1.5节>> 中所述的机密性和完整性保护。
 
 对Bearer Token的特定结构或格式没有要求。如果Bearer Token是对授权信息的引用，则攻击者必须无法猜测此类引用，例如，通过使用足够长的加密随机字符串。如果Bearer Token使用编码机制在令牌本身中包含授权信息，则访问令牌必须使用足够的完整性保护来防止令牌被修改。有关访问令牌的编码和签名机制的一个示例，请参阅访问令牌的JSON Web Token配置文件[{RFC9068}]。
 
 [[sender-constrained-access-t]]
-=== Sender-Constrained Access Tokens（发送方受限访问令牌）
+=== 1.4.3.Sender-Constrained Access Tokens（发送方受限访问令牌）
 
 发送方受限访问令牌将访问令牌的使用绑定到特定发送方。该发送方有义务证明其了解某个机密，这是接收方（例如资源服务器）接受该访问令牌的前提条件。
 
-授权服务器和资源服务器应使用发送方受限访问令牌的机制，如OAuth占有证明演示（DPoP）[{RFC9449}]或OAuth 2.0的相互TLS[{RFC8705}]。请参阅[xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]第4.10.1节，以防止被盗和泄露的访问令牌被滥用。
+授权服务器和资源服务器应使用发送方受限访问令牌的机制，如OAuth占有证明演示（DPoP）[{RFC9449}]或OAuth 2.0的相互TLS[{RFC8705}]。请参阅[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]第4.10.1节，以防止被盗和泄露的访问令牌被滥用。
 
-建议在客户端和资源服务器之间使用端到端TLS。如果TLS流量需要在中介处终止，请参阅[xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第4.13节，以获取进一步的安全建议。
+建议在客户端和资源服务器之间使用端到端TLS。如果TLS流量需要在中介处终止，请参阅[xref:12-references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第4.13节，以获取进一步的安全建议。
 
 [[communication-security]]
-== 通信安全
+== 1.5.通信安全
 
-实现必须使用一种机制来提供通信认证、完整性和保密性，例如传输层安全协议[{RFC8446}]，以保护内容或头部字段中明文凭证和令牌的交换，防止窃听、篡改和消息伪造（例如，参见第2.4.1节、第7.5.1节、第3.2节和第1.4.2节）。
+实现必须使用一种机制来提供通信认证、完整性和保密性，例如传输层安全协议[{RFC8446}]，以保护内容或头部字段中明文凭证和令牌的交换，防止窃听、篡改和消息伪造（例如，参见 xref:2-client-registration.adoc#client-secret[第2.4.1节]、xref:7-security-considerations.adoc#authorization-code-injectio[第7.5.1节]、xref:3-protocol-endpoints.adoc#token-endpoint[第3.2节]和 xref:1-introduction.adoc#bearer-tokens[第1.4.2节]）。
 
 OAuth URL必须使用https方案，但回环接口重定向URI除外，其可使用http方案。当使用https时，必须根据[{RFC9110}]检查TLS证书。在本规范编写之时，TLS 1.3版本[{RFC8446}]是最新版本。
 
@@ -229,12 +229,12 @@ OAuth URL必须使用https方案，但回环接口重定向URI除外，其可使
 本规范不涉及TLS版本和算法的识别。有关传输层安全的最新建议，请参阅[{BCP195}]，以及有关证书验证和其他安全考虑的相关规范。
 
 [[http-redirections]]
-== HTTP 重定向
+== 1.6.HTTP 重定向
 
-本规范大量使用了 HTTP 重定向，即客户端或授权服务器将资源所有者的用户代理引导至另一个目的地。尽管本规范中的示例显示了 HTTP 302 状态码的使用，但允许使用用户代理可用的任何其他方法（HTTP 307 除外）来完成此重定向，并将其视为实现细节。有关详细信息，请参阅第 7.5.4 节。
+本规范大量使用了 HTTP 重定向，即客户端或授权服务器将资源所有者的用户代理引导至另一个目的地。尽管本规范中的示例显示了 HTTP 302 状态码的使用，但允许使用用户代理可用的任何其他方法（HTTP 307 除外）来完成此重定向，并将其视为实现细节。有关详细信息，请参阅 xref:7-security-considerations.adoc#http-307-redirect[第 7.5.4 节]。
 
 [[interoperability]]
-==  互操作性
+==  1.7.互操作性
 
 OAuth 2.1 提供了一个具有明确定义安全属性的丰富授权框架。
 
@@ -251,14 +251,14 @@ OAuth 2.1 提供了一个具有明确定义安全属性的丰富授权框架。
 请参阅 xref:appendix-d.adoc[附录 D]，了解本规范发布时当前已知扩展的列表。
 
 [[compatibility-with-oauth-20]]
-== 与 OAuth 2.0 的兼容性
+== 1.8.与 OAuth 2.0 的兼容性
 
 OAuth 2.1 在应用已知最佳当前实践的扩展和限制的前提下，与 OAuth 2.0 兼容。具体而言，OAuth 2.1 要求使用 OAuth 2.0 核心规范中未指定的功能，例如 PKCE。此外，OAuth 2.1 中未指定 OAuth 2.0 中可用的某些功能，例如隐式授权或资源所有者密码凭证授权类型。此外，OAuth 2.1 对 OAuth 2.0 中允许的一些行为进行了限制，例如 OAuth 2.1 要求对重定向 URI 进行严格字符串匹配。
 
-有关与 OAuth 2.0 的差异的更多详细信息，请参阅第 10 节。
+有关与 OAuth 2.0 的差异的更多详细信息，请参阅 xref:10-differences-from-oauth-20.adoc[第 10 节]。
 
 [[notational-conventions]]
-== 符号约定
+== 1.9.符号约定
 
 本文档中的关键字“MUST”、“MUST NOT”、“REQUIRED”、“SHALL”、“SHALL NOT”、“SHOULD”、“SHOULD NOT”、“RECOMMENDED”、“NOT RECOMMENDED”、“MAY”和“OPTIONAL”仅在它们全部大写时（如本例所示）才应按照 BCP 14 [{RFC2119}] [{RFC8174}] 中所述进行解释。
 

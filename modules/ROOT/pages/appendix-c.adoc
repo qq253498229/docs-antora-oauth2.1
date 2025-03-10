@@ -5,7 +5,7 @@
 [[query-string-serialization]]
 == C.1. 查询字符串序列化
 
-为了使用查询字符串序列化对参数进行序列化，客户端通过使用[xref:references.adoc#WHATWG.URL[WHATWG.URL]]中定义的application/x-www-form-urlencoded格式，将参数和值添加到URL的查询组件中来构造字符串。查询字符串序列化通常用于HTTP GET请求。
+为了使用查询字符串序列化对参数进行序列化，客户端通过使用[xref:12-references.adoc#WHATWG.URL[WHATWG.URL]]中定义的application/x-www-form-urlencoded格式，将参数和值添加到URL的查询组件中来构造字符串。查询字符串序列化通常用于HTTP GET请求。
 
 [[form-encoded-serialization]]
 == C.2. 表单编码序列化
