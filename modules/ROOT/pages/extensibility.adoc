@@ -1,54 +1,57 @@
-= Extensibility
+= 可扩展性
 
-== Defining Access Token Types
+== 定义访问令牌类型
 
-Access token types can be defined in one of two ways: registered in the Access Token Types registry (following the procedures in Section 11.1 of [RFC6749]), or by using a unique absolute URI as its name.
+访问令牌类型可以通过以下两种方式之一定义：在访问令牌类型注册表中注册（遵循[{RFC6749}]第11.1节中的程序），或者使用一个唯一的绝对URI作为其名称。
 
-=== Registered Access Token Types
+=== 已注册的访问令牌类型
 
-[RFC6750] establishes a common registry in Section 11.4 of [RFC6749] for error values to be shared among OAuth token authentication schemes.
+[{RFC6750}]在[[RFC6749]]的第11.4节中建立了一个通用注册表，用于OAuth令牌认证方案之间共享错误值。
 
-New authentication schemes designed primarily for OAuth token authentication SHOULD define a mechanism for providing an error status code to the client, in which the error values allowed are registered in the error registry established by this specification.
+主要为OAuth令牌认证设计的新认证方案应该定义一种向客户端提供错误状态码的机制，其中允许的错误值应在本规范建立的错误注册表中注册。
 
-Such schemes MAY limit the set of valid error codes to a subset of the registered values. If the error code is returned using a named parameter, the parameter name SHOULD be error.
+这些方案可以将有效的错误代码集限制为注册值的一个子集。如果错误代码是使用命名参数返回的，则参数名称应为error。
 
-Other schemes capable of being used for OAuth token authentication, but not primarily designed for that purpose, MAY bind their error values to the registry in the same manner.
+其他可用于OAuth令牌认证但不是主要为此目的设计的方案，可以同样方式将其错误值与注册表绑定。
 
-New authentication schemes MAY choose to also specify the use of the error_description and error_uri parameters to return error information in a manner parallel to their usage in this specification.
+新的认证方案也可以选择指定使用error_description和error_uri参数，以与本规范中它们的使用方式并行的方式返回错误信息。
 
-Type names MUST conform to the type-name ABNF. If the type definition includes a new HTTP authentication scheme, the type name SHOULD be identical to the HTTP authentication scheme name (as defined by [RFC2617]). The token type example is reserved for use in examples.
+类型名称必须符合类型名称ABNF。如果类型定义包括新的HTTP认证方案，则类型名称应与HTTP认证方案名称（如[{RFC2617}]中定义）相同。token类型示例保留用于示例。
 
 ----
 type-name  = 1*name-char
 name-char  = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
-=== Vendor-Specific Access Token Types
+===  供应商特定的访问令牌类型
 
-Types utilizing a URI name SHOULD be limited to vendor-specific implementations that are not commonly applicable, and are specific to the implementation details of the resource server where they are used.
+使用URI名称的类型应仅限于不普遍适用且特定于所使用的资源服务器实现细节的供应商特定实现。
 
-All other types MUST be registered.
+所有其他类型都必须注册。
 
-== Defining New Endpoint Parameters
+== 定义新的端点参数
 
-New request or response parameters for use with the authorization endpoint or the token endpoint are defined and registered in the OAuth Parameters registry following the procedure in Section 11.2 of [RFC6749].
+用于授权端点或令牌端点的新请求或响应参数按照[{RFC6749}]第11.2节中的程序在OAuth参数注册表中定义和注册。
 
-Parameter names MUST conform to the param-name ABNF, and parameter values syntax MUST be well-defined (e.g., using ABNF, or a reference to the syntax of an existing parameter).
+参数名称必须符合param-name ABNF，并且参数值语法必须明确定义（例如，使用ABNF，或引用现有参数的语法）。
 
 ----
 param-name  = 1*name-char
 name-char   = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
-Unregistered vendor-specific parameter extensions that are not commonly applicable and that are specific to the implementation details of the authorization server where they are used SHOULD utilize a vendor-specific prefix that is not likely to conflict with other registered values (e.g., begin with 'companyname_').
+对于不普遍适用且特定于所使用的授权服务器实现细节的未注册供应商特定参数扩展，应使用不太可能与其他已注册值冲突的供应商特定前缀（例如，以“companyname_”开头）。
 
-== Defining New Authorization Grant Types
+== 定义新的授权授予类型
 
-New authorization grant types can be defined by assigning them a unique absolute URI for use with the grant_type parameter. If the extension grant type requires additional token endpoint parameters, they MUST be registered in the OAuth Parameters registry as described by Section 11.2 of [RFC6749].
+可以通过为新的授权授予类型分配一个唯一的绝对URI（用于grant_type参数）来定义它们。如果扩展授予类型需要额外的令牌端点参数，则必须按照[{RFC6749}]第11.2节的描述在OAuth参数注册表中注册这些参数。
 
-== Defining New Authorization Endpoint Response Types
+== 定义新的授权端点响应类型
 
-New response types for use with the authorization endpoint are defined and registered in the Authorization Endpoint Response Types registry following the procedure in Section 11.3 of [RFC6749]. Response type names MUST conform to the response-type ABNF.
+用于授权端点的新响应类型按照[RFC6749]第11.3节中的程序在授权端点响应类型注册表中定义和注册。响应类型名称必须符合response-type ABNF。
+
+New response types for use with the authorization endpoint are defined and registered in the Authorization Endpoint Response Types registry following the procedure in Section 11.3 of [{RFC6749}].
+Response type names MUST conform to the response-type ABNF.
 
 ----
 response-type  = response-name *( SP response-name )
@@ -56,17 +59,17 @@ response-name  = 1*response-char
 response-char  = "_" / DIGIT / ALPHA
 ----
 
-If a response type contains one or more space characters (%x20), it is compared as a space-delimited list of values in which the order of values does not matter. Only one order of values can be registered, which covers all other arrangements of the same set of values.
+如果响应类型包含一个或多个空格字符（%x20），则将其视为由空格分隔的值列表，其中值的顺序不重要。只能注册一种值的顺序，该顺序涵盖相同值集的所有其他排列。
 
-For example, an extension can define and register the code other_token response type. Once registered, the same combination cannot be registered as other_token code, but both values can be used to denote the same response type.
+例如，扩展可以定义并注册code other_token响应类型。一旦注册，相同的组合不能注册为other_token code，但这两个值都可以用来表示相同的响应类型。
 
-== Defining Additional Error Codes
+== 定义额外的错误代码
 
-In cases where protocol extensions (i.e., access token types, extension parameters, or extension grant types) require additional error codes to be used with the authorization code grant error response (Section 4.1.2.1), the token error response (Section 3.2.4), or the resource access error response (Section 5.3), such error codes MAY be defined.
+在协议扩展（即访问令牌类型、扩展参数或扩展授予类型）需要与授权码授予错误响应（第4.1.2.1节）、令牌错误响应（第3.2.4节）或资源访问错误响应（第5.3节）一起使用额外的错误代码的情况下，可以定义这些错误代码。
 
-Extension error codes MUST be registered (following the procedures in Section 11.4 of [RFC6749]) if the extension they are used in conjunction with is a registered access token type, a registered endpoint parameter, or an extension grant type. Error codes used with unregistered extensions MAY be registered.
+如果它们与之结合使用的扩展是已注册的访问令牌类型、已注册的端点参数或扩展授予类型，则扩展错误代码必须注册（按照[{RFC6749}]第11.4节中的程序）。与未注册扩展一起使用的错误代码可以注册。
 
-Error codes MUST conform to the error ABNF and SHOULD be prefixed by an identifying name when possible. For example, an error identifying an invalid value set to the extension parameter example SHOULD be named example_invalid.
+错误代码必须符合error ABNF，并且在可能的情况下，应该使用标识名称作为前缀。例如，一个标识扩展参数example设置为无效值的错误应该命名为example_invalid。
 
 ----
 error      = 1*error-char

@@ -1,104 +1,103 @@
-= Grant Types
+= 授权类型
 
-To request an access token, the client obtains authorization from the resource owner. This specification defines the following authorization grant types:
+为了请求访问令牌，客户端从资源所有者处获得授权。本规范定义了以下授权类型：
 
-* authorization code
+* 授权码（authorization code）
+* 客户端凭证（client credentials），以及
+* 刷新令牌（refresh token）
 
-* client credentials, and
+本规范还提供了一种用于定义其他授权类型的扩展机制。
 
-* refresh token
+== 授权码授权类型
 
-It also provides an extension mechanism for defining additional grant types.
+授权码授权类型用于获取访问令牌和刷新令牌。
 
-== Authorization Code Grant
+该授权类型使用额外的授权端点，让授权服务器与资源所有者进行交互，以获得对资源的访问同意。
 
-The authorization code grant type is used to obtain both access tokens and refresh tokens.
+由于这是一个基于重定向的流程，客户端必须能够与资源所有者的用户代理（通常是Web浏览器）一起启动流程，并且能够从授权服务器重定向回来。
 
-The grant type uses the additional authorization endpoint to let the authorization server interact with the resource owner in order to get consent for resource access.
-
-Since this is a redirect-based flow, the client must be capable of initiating the flow with the resource owner's user agent (typically a web browser) and capable of being redirected back to from the authorization server.
-
-.Figure 3: Authorization Code Flow
+[[figure-3]]
+.图3：授权码流程
 ----
  +----------+
- | Resource |
- |   Owner  |
+ |          |
+ | 资源拥有者 |
  +----------+
        ^
        |
        |
- +-----|----+          Client Identifier      +---------------+
- | .---+---------(1)-- & Redirect URI ------->|               |
+ +-----|----+             客户端标识符          +---------------+
+ | .---+---------(1)-- &   重定向URI   ------->|               |
  | |   |    |                                 |               |
- | |   '---------(2)-- User authenticates --->|               |
- | | User-  |                                 | Authorization |
- | | Agent  |                                 |     Server    |
+ | |   '---------(2)--      用户认证       --->|               |
+ | | 用户代理|                                 |   授权服务器    |
  | |        |                                 |               |
- | |    .--------(3)-- Authorization Code ---<|               |
+ | |        |                                 |               |
+ | |    .--------(3)--       授权码        ---<|               |
  +-|----|---+                                 +---------------+
    |    |                                         ^      v
    |    |                                         |      |
    ^    v                                         |      |
  +---------+                                      |      |
- |         |>---(4)-- Authorization Code ---------'      |
- |  Client |          & Redirect URI                     |
+ |         |>---(4)--        授权码       ---------'      |
+ |  客户端  |              & 重定向URI                     |
  |         |                                             |
- |         |<---(5)----- Access Token -------------------'
- +---------+       (w/ Optional Refresh Token)
+ |         |<---(5)-----    访问令牌   -------------------'
+ +---------+          (w/ 可选的刷新令牌)
 ----
 
-The flow illustrated in Figure 3 includes the following steps:
+<<figure-3,图3>>所示流程包括以下步骤：
 
-(1) The client initiates the flow by directing the resource owner's user agent to the authorization endpoint. The client includes its client identifier, code challenge (derived from a generated code verifier), optional requested scope, optional local state, and a redirect URI to which the authorization server will send the user agent back once access is granted (or denied).
+（1）客户端通过引导资源所有者的用户代理到授权端点来启动流程。客户端包括其客户端标识符、代码挑战（从生成的代码验证器派生而来）、可选的请求范围、可选的本地状态以及授权服务器在授予（或拒绝）访问后将用户代理发送回的重定向URI。
 
-(2) The authorization server authenticates the resource owner (via the user agent) and establishes whether the resource owner grants or denies the client's access request.
+（2）授权服务器通过用户代理对资源所有者进行身份验证，并确定资源所有者是授予还是拒绝客户端的访问请求。
 
-(3) Assuming the resource owner grants access, the authorization server redirects the user agent back to the client using the redirect URI provided earlier (in the request or during client registration). The redirect URI includes an authorization code and any local state provided by the client earlier.
+（3）假设资源所有者授予访问权限，授权服务器使用之前提供的重定向URI（在请求中或在客户端注册期间）将用户代理重定向回客户端。重定向URI包括授权代码和客户端之前提供的任何本地状态。
 
-(4) The client requests an access token from the authorization server's token endpoint by including the authorization code received in the previous step, and including its code verifier. When making the request, the client authenticates with the authorization server if it can. The client includes the redirect URI used to obtain the authorization code for verification.
+（4）客户端通过包含上一步中收到的授权代码和代码验证器，向授权服务器的令牌端点请求访问令牌。在发出请求时，如果可能，客户端会对授权服务器进行身份验证。客户端包括用于获取授权代码进行验证的重定向URI。
 
-(5) The authorization server authenticates the client when possible, validates the authorization code, validates the code verifier, and ensures that the redirect URI received matches the URI used to redirect the client in step (3). If valid, the authorization server responds back with an access token and, optionally, a refresh token.
+（5）授权服务器在可能的情况下对客户端进行身份验证，验证授权代码，验证代码验证器，并确保收到的重定向URI与步骤（3）中用于重定向客户端的URI相匹配。如果有效，授权服务器将返回访问令牌，以及可选的刷新令牌。
 
-=== Authorization Request
+=== 授权请求
 
-To begin the authorization request, the client builds the authorization request URI by adding parameters to the authorization server's authorization endpoint URI. The client will eventually redirect the user agent to this URI to initiate the request.
+要开始授权请求，客户端通过向授权服务器的授权端点URI添加参数来构建授权请求URI。客户端最终会将用户代理重定向到这个URI以发起请求。
 
-Clients use a unique secret per authorization request to protect against authorization code injection and CSRF attacks. The client first generates this secret, which it can use at the time of redeeming the authorization code to prove that the client using the authorization code is the same client that requested it.
+客户端针对每个授权请求使用唯一的密钥，以防止授权代码注入和CSRF攻击。客户端首先生成此密钥，在兑换授权代码时可以使用它来证明使用授权代码的客户端与请求它的客户端是同一个。
 
-The client constructs the request URI by adding the following parameters to the query component of the authorization endpoint URI as described by Appendix C.1:
+客户端通过按照 xref:appendix-c.adoc#c-1[附录C.1]中的描述，向授权端点URI的查询组件添加以下参数来构建请求URI：
 
 *"response_type"*::
-REQUIRED. The authorization endpoint supports different sets of request and response parameters. The client determines the type of flow by using a certain response_type value. This specification defines the value code, which must be used to signal that the client wants to use the authorization code flow.
+必需。 授权终点支持不同的请求和响应参数集。 客户端通过使用特定的response_type值来确定流的类型。本规范定义了值code，该值必须用于指示客户端希望使用授权码流。
 
-Extension response types MAY contain a space-delimited (%x20) list of values, where the order of values does not matter (e.g., response type a b is the same as b a). The meaning of such composite response types is defined by their respective specifications.
+扩展响应类型可能包含一个由空格分隔（%x20）的值列表，其中值的顺序不重要（例如，响应类型a b与b a相同）。这种组合响应类型的含义由其各自规范定义。
 
-Some extension response types are defined by [OpenID].
+一些扩展响应类型由[{OpenID}]定义。
 
-If an authorization request is missing the response_type parameter, or if the response type is not understood, the authorization server MUST return an error response as described in Section 4.1.2.1.
+如果授权请求缺少response_type参数，或者响应类型无法理解，授权服务器必须按照4.1.2.1节的描述返回错误响应。
 
 *"client_id"*::
-REQUIRED. The client identifier as described in Section 2.2.
+必需。如第2.2节所述的客户端标识符。
 
 *"code_challenge"*::
-REQUIRED or RECOMMENDED (see Section 7.5.1). Code challenge.
+必需或建议（见第7.5.1节）。代码挑战。
 
 *"code_challenge_method"*::
-OPTIONAL, defaults to plain if not present in the request. Code verifier transformation method is S256 or plain.
+可选，如果请求中不存在则默认为plain。代码验证器转换方法为S256或plain。
 
 *"redirect_uri"*::
-OPTIONAL if only one redirect URI is registered for this client. REQUIRED if multiple redirict URIs are registered for this client. See Section 2.3.2.
+如果此客户端仅注册了一个重定向URI，则为可选。如果此客户端注册了多个重定向URI，则为必需。见第2.3.2节。
 
 *"scope"*::
-OPTIONAL. The scope of the access request as described by Section 1.4.1.
+可选。如第1.4.1节所述的访问请求范围。
 
 *"state"*::
-OPTIONAL. An opaque value used by the client to maintain state between the request and callback. The authorization server includes this value when redirecting the user agent back to the client.
+可选。客户端用于在请求和回调之间维持状态的不透明值。授权服务器在将用户代理重定向回客户端时包含此值。
 
-The code_verifier is a unique high-entropy cryptographically random string generated for each authorization request, using the unreserved characters [A-Z] / [a-z] / [0-9] / "-" / "." / "_" / "~", with a minimum length of 43 characters and a maximum length of 128 characters.
+code_verifier是为每个授权请求生成的唯一高熵密码学随机字符串，使用未保留字符[A-Z]/[a-z]/[0-9]/"-"/"."/"_"/"~"，最小长度为43个字符，最大长度为128个字符。
 
-The client stores the code_verifier temporarily, and calculates the code_challenge which it uses in the authorization request.
+客户端临时存储code_verifier，并计算用于授权请求的code_challenge。
 
-ABNF for code_verifier is as follows.
+code_verifier的ABNF如下。
 
 ----
 code-verifier = 43*128unreserved +
@@ -107,11 +106,11 @@ ALPHA = %x41-5A / %x61-7A +
 DIGIT = %x30-39
 ----
 
-Clients SHOULD use code challenge methods that do not expose the code_verifier in the authorization request. Otherwise, attackers that can read the authorization request (cf. Attacker A4 in [I-D.ietf-oauth-security-topics]) can break the security provided by this mechanism. Currently, S256 is the only such method.
+客户端应该使用不会在授权请求中暴露code_verifier的代码挑战方法。否则，能够读取授权请求的攻击者（参见[xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]中的攻击者A4）可能会破坏此机制提供的安全性。当前，S256是唯一的一种方法。
 
-pass:[NOTE:] The code verifier SHOULD have enough entropy to make it impractical to guess the value. It is RECOMMENDED that the output of a suitable random number generator be used to create a 32-octet sequence. The octet sequence is then base64url-encoded to produce a 43-octet URL-safe string to use as the code verifier.
+注意：code_verifier应该具有足够的熵，以使猜测其值变得不切实际。建议使用合适的随机数生成器的输出来创建一个32八位字节序列。然后，对该八位字节序列进行base64url编码，以生成一个43八位字节的URL安全字符串，用作code_verifier。
 
-The client then creates a code_challenge derived from the code verifier by using one of the following transformations on the code verifier:
+然后，客户端通过对code_verifier执行以下转换之一，从中派生出code_challenge：
 
 *S256*::
 code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))
@@ -119,9 +118,9 @@ code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))
 *plain*::
 code_challenge = code_verifier
 
-If the client is capable of using S256, it MUST use S256, as S256 is Mandatory To Implement (MTI) on the server. Clients are permitted to use plain only if they cannot support S256 for some technical reason, for example constrained environments that do not have a hashing function available, and know via out-of-band configuration or via Authorization Server Metadata [RFC8414] that the server supports plain.
+如果客户端能够使用S256，则必须使用S256，因为服务器上必须实现（MTI）S256。如果客户端由于某些技术原因（例如，没有哈希函数的受限环境）无法支持S256，并且通过带外配置或通过授权服务器元数据[{RFC8414}]得知服务器支持plain，则允许客户端使用plain。
 
-ABNF for code_challenge is as follows.
+code_challenge的ABNF如下。
 
 ----
 code-challenge = 43*128unreserved +
@@ -130,17 +129,17 @@ ALPHA = %x41-5A / %x61-7A +
 DIGIT = %x30-39
 ----
 
-The properties code_challenge and code_verifier are adopted from the OAuth 2.0 extension known as "Proof-Key for Code Exchange", or PKCE [RFC7636] where this technique was originally developed.
+code_challenge和code_verifier属性是从OAuth 2.0扩展“用于代码交换的证明密钥”（Proof-Key for Code Exchange，简称PKCE）[{RFC7636}]中采用的，该技术最初就是在此扩展中开发的。
 
-Authorization servers MUST support the code_challenge and code_verifier parameters.
+授权服务器必须支持code_challenge和code_verifier参数。
 
-Clients MUST use code_challenge and code_verifier and authorization servers MUST enforce their use except under the conditions described in Section 7.5.1. In this case, using and enforcing code_challenge and code_verifier as described in the following is still RECOMMENDED.
+客户端必须使用code_challenge和code_verifier，授权服务器必须强制执行其使用，但第7.5.1节中描述的情况除外。在这种情况下，仍建议使用和强制执行以下描述的code_challenge和code_verifier。
 
-The state and scope parameters SHOULD NOT include sensitive client or resource owner information in plain text, as they can be transmitted over insecure channels or stored insecurely.
+state和scope参数不应以明文形式包含敏感的客户端或资源所有者信息，因为它们可能通过不安全的通道传输或以不安全的方式存储。
 
-The client directs the resource owner to the constructed URI using an HTTP redirection, or by other means available to it via the user agent.
+客户端通过使用HTTP重定向或通过用户代理可用的其他手段，将资源所有者定向到构造的URI。
 
-For example, the client directs the user agent to make the following HTTP request (with extra line breaks for display purposes only):
+例如，客户端指示用户代理发出以下HTTP请求（仅为了显示目的而添加了额外的换行符）：
 
 ----
 GET /authorize?response_type=code&client_id=s6BhdRkqt3&state=xyz
@@ -150,28 +149,28 @@ GET /authorize?response_type=code&client_id=s6BhdRkqt3&state=xyz
 Host: server.example.com
 ----
 
-The authorization server validates the request to ensure that all required parameters are present and valid.
+授权服务器验证请求，以确保所有必需参数都存在且有效。
 
-In particular, the authorization server MUST validate the redirect_uri in the request if present, ensuring that it matches one of the registered redirect URIs previously established during client registration (Section 2). When comparing the two URIs the authorization server MUST ensure that the two URIs are equal, see [RFC3986], Section 6.2.1, Simple String Comparison, for details.
+特别是，如果请求中存在redirect_uri，授权服务器必须验证它，确保它与客户端注册期间先前建立的已注册重定向URI之一匹配（第2节）。在比较两个URI时，授权服务器必须确保两个URI相等，有关详细信息，请参阅[{RFC3986}]的第6.2.1节“简单字符串比较”。
 
-If the request is valid, the authorization server authenticates the resource owner and obtains an authorization decision (by asking the resource owner or by establishing approval via other means).
+如果请求有效，授权服务器对资源所有者进行身份验证，并获得授权决定（通过询问资源所有者或通过其他方式建立批准）。
 
-When a decision is established, the authorization server directs the user agent to the provided client redirect URI using an HTTP redirection response, or by other means available to it via the user agent.
+做出决定后，授权服务器通过使用HTTP重定向响应或通过用户代理可用的其他手段，将用户代理定向到提供的客户端重定向URI。
 
-=== Authorization Response
+=== 授权响应
 
-If the resource owner grants the access request, the authorization server issues an authorization code and delivers it to the client by adding the following parameters to the query component of the redirect URI using the query string serialization described by Appendix C.1, unless specified otherwise by an extension:
+如果资源所有者授予访问请求，授权服务器将生成一个授权码，并通过向重定向URI的查询组件添加以下参数（使用 xref:appendix-c.adoc#c-1[附录C.1]中描述的查询字符串序列化方式）， 将其传递给客户端，除非扩展中另有规定：
 
-*"code"*::
-REQUIRED. The authorization code is generated by the authorization server and opaque to the client. The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks. A maximum authorization code lifetime of 10 minutes is RECOMMENDED. The authorization code is bound to the client identifier, code challenge and redirect URI.
+*“code”*::
+必填项。授权码由授权服务器生成，对客户端不透明。为了降低泄露风险，授权码必须在颁发后不久过期。建议授权码的最大生命周期为10分钟。授权码与客户端标识符、代码挑战和重定向URI绑定。
 
-*"state"*::
-REQUIRED if the state parameter was present in the client authorization request. The exact value received from the client.
+*“state”*::
+如果客户端授权请求中存在state参数，则为必填项。其值为从客户端接收到的确切值。
 
-*"iss"*::
-OPTIONAL. The identifier of the authorization server which the client can use to prevent mix-up attacks, if the client interacts with more than one authorization server. See Section 7.13 and [RFC9207] for additional details on when this parameter is necessary, and how the client can use it to prevent mix-up attacks.
+*“iss”*::
+可选。授权服务器的标识符，如果客户端与多个授权服务器交互，客户端可以使用该标识符来防止混淆攻击。有关此参数何时必要以及客户端如何使用它来防止混淆攻击的更多详细信息，请参见第7.13节和[{RFC9207}]。
 
-For example, the authorization server redirects the user agent by sending the following HTTP response:
+例如，授权服务器通过发送以下HTTP响应来重定向用户代理：
 
 ----
 HTTP/1.1 302 Found
@@ -179,63 +178,63 @@ HTTP/1.1 302 Found
   &state=xyz&iss=https%3A%2F%2Fauthorization-server.example.com
 ----
 
-The client MUST ignore unrecognized response parameters. The authorization code string size is left undefined by this specification. The client should avoid making assumptions about code value sizes. The authorization server SHOULD document the size of any value it issues.
+客户端必须忽略无法识别的响应参数。本规范未定义授权码字符串的大小。客户端应避免对代码值大小做出假设。授权服务器应对其发出的任何值的大小进行说明。
 
-The authorization server MUST associate the code_challenge and code_challenge_method values with the issued authorization code so the code challenge can be verified later.
+授权服务器必须将code_challenge和code_challenge_method值与发出的授权码相关联，以便稍后验证代码挑战。
 
-The exact method that the server uses to associate the code_challenge with the issued code is out of scope for this specification. The code challenge could be stored on the server and associated with the code there. The code_challenge and code_challenge_method values may be stored in encrypted form in the code itself, but the server MUST NOT include the code_challenge value in a response parameter in a form that entities other than the AS can extract.
+服务器将code_challenge与发出的代码相关联的具体方法不在本规范的范围内。代码挑战可以存储在服务器上并与该处的代码相关联。code_challenge和code_challenge_method值可以以加密形式存储在代码中，但服务器不得将code_challenge值以授权服务器之外的其他实体可以提取的形式包含在响应参数中。
 
-Clients MUST prevent injection (replay) of authorization codes into the authorization response by attackers. Using code_challenge and code_verifier prevents injection of authorization codes since the authorization server will reject a token request with a mismatched code_verifier. See Section 7.5.1 for more details.
+客户端必须防止攻击者将授权码注入（重放）到授权响应中。使用code_challenge和code_verifier可以防止授权码注入，因为授权服务器将拒绝具有不匹配code_verifier的令牌请求。有关更多详细信息，请参阅第7.5.1节。
 
-==== Error Response
+==== 错误响应
 
-If the request fails due to a missing, invalid, or mismatching redirect URI, or if the client identifier is missing or invalid, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user agent to the invalid redirect URI.
+如果请求由于缺少、无效或不匹配的重定向URI而失败，或者如果客户端标识符缺失或无效，授权服务器应通知资源所有者出现错误，并且不得自动将用户代理重定向到无效的重定向URI。
 
-An AS MUST reject requests without a code_challenge from public clients, and MUST reject such requests from other clients unless there is reasonable assurance that the client mitigates authorization code injection in other ways. See Section 7.5.1 for details.
+授权服务器必须拒绝来自公共客户端且没有code_challenge的请求，并且必须拒绝来自其他客户端的此类请求，除非有合理保证表明客户端以其他方式缓解了授权码注入。有关详细信息，请参阅第7.5.1节。
 
-If the server does not support the requested code_challenge_method transformation, the authorization endpoint MUST return the authorization error response with error value set to invalid_request. The error_description or the response of error_uri SHOULD explain the nature of error, e.g., transform algorithm not supported.
+如果服务器不支持请求的代码挑战方法转换，授权端点必须返回授权错误响应，并将错误值设置为invalid_request。error_description或error_uri的响应应解释错误的性质，例如，不支持转换算法。
 
-If the resource owner denies the access request or if the request fails for reasons other than a missing or invalid redirect URI, the authorization server informs the client by adding the following parameters to the query component of the redirect URI as described by Appendix C.1:
+如果资源所有者拒绝访问请求，或者请求由于除缺少或无效的重定向URI之外的其他原因而失败，授权服务器将通过向重定向URI的查询组件添加以下参数（如 xref:appendix-c.adoc#c-1[附录C.1]所述）来通知客户端：
 
 *"error"*:::
-REQUIRED. A single ASCII [USASCII] error code from the following:
+必需。以下单个ASCII [{USASCII}]错误代码：
 
-*"invalid_request"*::
-The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.
+*“invalid_request”*::
+请求缺少必需参数、包含无效参数值、多次包含同一参数，或以其他方式格式错误。
 
-*"unauthorized_client"*::
-The client is not authorized to request an authorization code using this method.
+*“unauthorized_client”*::
+客户端未获授权使用此方法请求授权码。
 
-*"access_denied"*::
-The resource owner or authorization server denied the request.
+*“access_denied”*::
+资源所有者或授权服务器拒绝了请求。
 
-*"unsupported_response_type"*::
-The authorization server does not support obtaining an authorization code using this method.
+*“unsupported_response_type”*::
+授权服务器不支持使用此方法获取授权码。
 
-*"invalid_scope"*::
-The requested scope is invalid, unknown, or malformed.
+*“invalid_scope”*::
+请求的范围无效、未知或格式错误。
 
-*"server_error"*::
-The authorization server encountered an unexpected condition that prevented it from fulfilling the request. (This error code is needed because a 500 Internal Server Error HTTP status code cannot be returned to the client via an HTTP redirect.)
+*“server_error”*::
+授权服务器遇到意外情况，无法完成请求。（需要此错误代码，因为无法通过HTTP重定向向客户端返回500 Internal Server Error HTTP状态码。）
 
-*"temporarily_unavailable"*::
-The authorization server is currently unable to handle the request due to a temporary overloading or maintenance of the server. (This error code is needed because a 503 Service Unavailable HTTP status code cannot be returned to the client via an HTTP redirect.)
+*“temporarily_unavailable”*::
+授权服务器当前由于临时过载或维护而无法处理请求。（需要此错误代码，因为无法通过HTTP重定向向客户端返回503 Service Unavailable HTTP状态码。）
 
-Values for the error parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E.
+error参数的值不得包含%x20-21 / %x23-5B / %x5D-7E集合之外的字符。
 
 *"error_description"*:::
-OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the error_description parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E.
+可选。提供额外信息的人类可读ASCII [{USASCII}]文本，用于帮助客户端开发人员理解发生的错误。error_description参数的值不得包含%x20-21 / %x23-5B / %x5D-7E集合之外的字符。
 
 *"error_uri"*:::
-OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the error_uri parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E.
+可选。标识包含有关错误信息的人类可读网页的URI，用于向客户端开发人员提供有关错误的额外信息。error_uri参数的值必须符合URI引用语法，因此不得包含%x21 / %x23-5B / %x5D-7E集合之外的字符。
 
 *"state"*:::
-REQUIRED if a state parameter was present in the client authorization request. The exact value received from the client.
+如果客户端授权请求中存在state参数，则为必填项。其值为从客户端接收到的确切值。
 
 *"iss"*:::
-OPTIONAL. The identifier of the authorization server. See Section 4.1.2 above for details.
+可选。授权服务器的标识符。有关详细信息，请参阅上面的第4.1.2节。
 
-For example, the authorization server redirects the user agent by sending the following HTTP response:
+例如，授权服务器通过发送以下HTTP响应来重定向用户代理：
 
 ----
 HTTP/1.1 302 Found +
@@ -243,26 +242,26 @@ Location: https://client.example.com/cb?error=access_denied
     &state=xyz&iss=https%3A%2F%2Fauthorization-server.example.com
 ----
 
-=== Token Endpoint Extension
+=== Token端点扩展
 
-The authorization grant type is identified at the token endpoint with the grant_type value of authorization_code.
+在token端点，授权授予类型通过grant_type值的authorization_code进行标识。
 
-If this value is set, the following additional token request parameters beyond Section 3.2.2 are supported:
+如果设置了此值，则除了第3.2.2节之外，还支持以下额外的token请求参数：
 
-*"code"*::
-REQUIRED. The authorization code received from the authorization server.
+*“code”*::
+必需。从授权服务器接收到的授权码。
 
-*"code_verifier"*::
-REQUIRED, if the code_challenge parameter was included in the authorization request. MUST NOT be used otherwise. The original code verifier string.
+*“code_verifier”*::
+如果授权请求中包含了code_challenge参数，则为必需。否则不得使用。原始的code verifier字符串。
 
-*"client_id"*::
-REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1.
+*“client_id”*::
+如果客户端未按照第3.2.1节的描述对授权服务器进行身份验证，则为必需。
 
-The authorization server MUST return an access token only once for a given authorization code.
+授权服务器对于给定的授权码，必须仅返回一次访问令牌。
 
-If a second valid token request is made with the same authorization code as a previously successful token request, the authorization server MUST deny the request and SHOULD revoke (when possible) all access tokens and refresh tokens previously issued based on that authorization code. See Section 7.5.3 for further details.
+如果使用与之前成功的token请求中相同的授权码发出第二个有效的token请求，授权服务器必须拒绝该请求，并且（在可能的情况下）应撤销之前基于该授权码发出的所有访问令牌和刷新令牌。有关更多详细信息，请参阅第7.5.3节。
 
-For example, the client makes the following HTTP request (with extra line breaks for display purposes only):
+例如，客户端发出以下HTTP请求（仅为了显示目的而添加了额外的换行符）：
 
 ----
 POST /token HTTP/1.1
@@ -277,53 +276,54 @@ grant_type=authorization_code
 &code_verifier=3641a2d12d66101249cdf7a79c000c1f8c05d2aafcf14bf146497bed
 ----
 
-In addition to the processing rules in Section 3.2.2, the authorization server MUST:
+除了第3.2.2节中的处理规则外，授权服务器必须：
 
-* ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to client_id in the request,
+* 确保授权码已颁发给经过身份验证的机密客户端，或者如果客户端是公开的，则确保该代码已颁发给请求中的client_id，
 
-* verify that the authorization code is valid,
+* 验证授权码是否有效，
 
-* verify that the code_verifier parameter is present if and only if a code_challenge parameter was present in the authorization request,
+* 验证当且仅当授权请求中存在code_challenge参数时，才存在code_verifier参数，
 
-* if a code_verifier is present, verify the code_verifier by calculating the code challenge from the received code_verifier and comparing it with the previously associated code_challenge, after first transforming it according to the code_challenge_method method specified by the client, and
+* 如果存在code_verifier，则通过根据接收到的code_verifier计算代码挑战，并将其与先前关联的代码挑战进行比较（在首先根据客户端指定的code_challenge_method方法进行转换之后）来验证code_verifier，以及
 
-* If there was no code_challenge in the authorization request associated with the authorization code in the token request, the authorization server MUST reject the token request.
+* 如果与令牌请求中的授权码相关联的授权请求中没有code_challenge，则授权服务器必须拒绝令牌请求。
 
-See Section 10.2 for details on backwards compatibility with OAuth 2.0 clients regarding the redirect_uri parameter in the token request.
+有关令牌请求中redirect_uri参数与OAuth 2.0客户端向后兼容的详细信息，请参阅第10.2节。
 
-== Client Credentials Grant
+== 客户端凭据授权
 
-The client can request an access token using only its client credentials (or other supported means of authentication) when the client is requesting access to the protected resources under its control, or those of another resource owner that have been previously arranged with the authorization server (the method of which is beyond the scope of this specification).
+当客户端请求访问其控制下的受保护资源，或之前已与授权服务器安排好的另一个资源所有者的受保护资源时（其方法超出本规范的范围），客户端可以仅使用其客户端凭据（或其他支持的身份验证手段）请求访问令牌。
 
-The client credentials grant type MUST only be used by confidential clients.
+客户端凭据授权类型只能由机密客户端使用。
 
-.Figure 4: Client Credentials Grant
+[[figure-4]]
+.图4：客户端凭据授权
 ----
      +---------+                                  +---------------+
      |         |                                  |               |
-     |         |>--(1)- Client Authentication --->| Authorization |
-     | Client  |                                  |     Server    |
-     |         |<--(2)---- Access Token ---------<|               |
+     |         |>--(1)-     客户端身份验证      --->|               |
+     | 客户端   |                                  |   授权服务器    |
+     |         |<--(2)----     访问令牌  ---------<|               |
      |         |                                  |               |
      +---------+                                  +---------------+
 ----
 
-The use of the client credentials grant illustrated in Figure 4 includes the following steps:
+<<figure-4,图4>> 中所示的客户端凭据授权的使用包括以下步骤：
 
-(1) The client authenticates with the authorization server and requests an access token from the token endpoint.
+（1）客户端在授权服务器上进行身份验证，并从令牌端点请求访问令牌。
 
-(2) The authorization server authenticates the client, and if valid, issues an access token.
+（2）授权服务器对客户端进行身份验证，如果有效，则颁发访问令牌。
 
-=== Token Endpoint Extension
+=== 令牌端点扩展
 
-The client credentials grant type is identified at the token endpoint with the grant_type value of client_credentials.
+在令牌端点，客户端凭据授权类型通过grant_type值的client_credentials进行标识。
 
-If this value is set, the following additional token request parameters beyond Section 3.2.2 are supported:
+如果设置了此值，则除了第3.2.2节之外，还支持以下额外的令牌请求参数：
 
-*"scope"*::
-OPTIONAL. The scope of the access request as described by Section 1.4.1.
+*“scope”*::
+可选。如第1.4.1节所述，访问请求的范围。
 
-For example, the client makes the following HTTP request using transport-layer security (with extra line breaks for display purposes only):
+例如，客户端使用传输层安全性发出以下HTTP请求（仅为了显示目的而添加了额外的换行符）：
 
 ----
 POST /token HTTP/1.1 +
@@ -336,33 +336,33 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=client_credentials
 ----
 
-The authorization server MUST authenticate the client.
+授权服务器必须对客户端进行身份验证。
 
-== Refresh Token Grant
+== 刷新令牌授予
 
-The refresh token is a credential issued by the authorization server to a client, which can be used to obtain new (fresh) access tokens based on an existing grant. The client uses this option either because the previous access token has expired or the client previously obtained an access token with a scope more narrow than approved by the respective grant and later requires an access token with a different scope under the same grant.
+刷新令牌是授权服务器颁发给客户端的凭据，客户端可以使用它基于现有的授权来获取新的（有效的）访问令牌。客户端使用此选项的原因可能是先前的访问令牌已过期，或者客户端先前获得的访问令牌的范围比相应授权所批准的范围更窄，而后来在同一授权下需要具有不同范围的访问令牌。
 
-Refresh tokens MUST be kept confidential in transit and storage, and shared only among the authorization server and the client to whom the refresh tokens were issued. The authorization server MUST maintain the binding between a refresh token and the client to whom it was issued.
+刷新令牌在传输和存储过程中必须保密，并且只能在授权服务器和颁发刷新令牌的客户端之间共享。授权服务器必须维护刷新令牌与其颁发客户端之间的绑定关系。
 
-The authorization server MUST verify the binding between the refresh token and client identity whenever the client identity can be authenticated. When client authentication is not possible, the authorization server SHOULD issue sender-constrained refresh tokens or use refresh token rotation as described in Section 4.3.1.
+每当可以验证客户端身份时，授权服务器必须验证刷新令牌与客户端身份之间的绑定关系。当无法进行客户端身份验证时，授权服务器应该颁发受发送方约束的刷新令牌，或按照第4.3.1节所述使用刷新令牌轮换。
 
-The authorization server MUST ensure that refresh tokens cannot be generated, modified, or guessed to produce valid refresh tokens by unauthorized parties.
+授权服务器必须确保未经授权的方无法生成、修改或猜测以产生有效的刷新令牌。
 
-=== Token Endpoint Extension
+=== 令牌端点扩展
 
-The refresh token grant type is identified at the token endpoint with the grant_type value of refresh_token.
+在令牌端点，刷新令牌授予类型通过值为 refresh_token 的 grant_type 参数进行标识。
 
-If this value is set, the following additional parameters beyond Section 3.2.2 are supported:
+如果设置了此值，则除了第3.2.2节之外，还支持以下附加参数：
 
-*"refresh_token"*::
-REQUIRED. The refresh token issued to the client.
+*“refresh_token”*::
+必需。颁发给客户端的刷新令牌。
 
-*"scope"*::
-OPTIONAL. The scope of the access request as described by Section 1.4.1. The requested scope MUST NOT include any scope not originally granted by the resource owner, and if omitted is treated as equal to the scope originally granted by the resource owner.
+*“scope”*::
+可选。如第1.4.1节所述，访问请求的范围。请求的范围不得包含资源所有者最初未授予的任何范围，如果省略，则视为等于资源所有者最初授予的范围。
 
-Because refresh tokens are typically long-lasting credentials used to request additional access tokens, the refresh token is bound to the client to which it was issued. Confidential clients MUST authenticate with the authorization server as described in Section 3.2.1.
+由于刷新令牌通常是用于请求其他访问令牌的长期凭据，因此刷新令牌与其颁发的客户端绑定。机密客户端必须按照第3.2.1节的描述对授权服务器进行身份验证。
 
-For example, the client makes the following HTTP request using transport-layer security (with extra line breaks for display purposes only):
+例如，客户端使用传输层安全性（仅为了显示目的而添加了额外的换行符）发出以下HTTP请求：
 
 ----
 POST /token HTTP/1.1
@@ -375,45 +375,45 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA
 ----
 
-In addition to the processing rules in Section 3.2.2, the authorization server MUST:
+除了第3.2.2节中的处理规则外，授权服务器必须：
 
-* if client authentication is included in the request, ensure that the refresh token was issued to the authenticated client, OR if a client_id is included in the request, ensure the refresh token was issued to the matching client
+* 如果请求中包含了客户端身份验证，则确保刷新令牌是颁发给经过身份验证的客户端的，或者如果请求中包含了client_id，则确保刷新令牌是颁发给匹配客户端的
 
-* validate that the grant corresponding to this refresh token is still active
+* 验证与此刷新令牌对应的授权是否仍然有效
 
-* validate the refresh token
+* 验证刷新令牌
 
-Authorization servers MUST utilize one of these methods to detect refresh token replay by malicious actors for public clients:
+授权服务器必须使用以下方法之一来检测恶意行为者对公共客户端的刷新令牌重放：
 
-* Sender-constrained refresh tokens: the authorization server cryptographically binds the refresh token to a certain client instance, e.g., by utilizing DPoP [RFC9449] or mTLS [RFC8705].
+* 受发送方约束的刷新令牌：授权服务器通过加密方式将刷新令牌与特定的客户端实例绑定，例如，通过使用DPoP [{RFC9449}]或mTLS [{RFC8705}]。
 
-* Refresh token rotation: the authorization server issues a new refresh token with every access token refresh response. The previous refresh token is invalidated but information about the relationship is retained by the authorization server. If a refresh token is compromised and subsequently used by both the attacker and the legitimate client, one of them will present an invalidated refresh token, which will inform the authorization server of the breach. The authorization server cannot determine which party submitted the invalid refresh token, but it will revoke the active refresh token as well as the access authorization grant associated with it. This stops the attack at the cost of forcing the legitimate client to obtain a fresh authorization grant.
+* 刷新令牌轮换：授权服务器在每次访问令牌刷新响应中颁发一个新的刷新令牌。先前的刷新令牌将失效，但授权服务器会保留有关它们之间关系的信息。如果刷新令牌被泄露，并且随后被攻击者和合法客户端同时使用，其中一方将呈现一个已失效的刷新令牌，这将通知授权服务器发生了泄露。授权服务器无法确定哪一方提交了无效的刷新令牌，但它将撤销有效的刷新令牌以及与其关联的访问授权授予。这将以迫使合法客户端获得新的授权授予为代价来阻止攻击。
 
-Implementation note: the grant to which a refresh token belongs may be encoded into the refresh token itself. This can enable an authorization server to efficiently determine the grant to which a refresh token belongs, and by extension, all refresh tokens that need to be revoked. Authorization servers MUST ensure the integrity of the refresh token value in this case, for example, using signatures.
+实现注意事项：刷新令牌所属的授权授予可能被编码到刷新令牌本身中。这可以使授权服务器能够高效地确定刷新令牌所属的授权授予，进而确定所有需要撤销的刷新令牌。在这种情况下，授权服务器必须确保刷新令牌值的完整性，例如，通过使用签名。
 
-=== Refresh Token Response
+=== 刷新令牌响应
 
-If valid and authorized, the authorization server issues an access token as described in Section 3.2.3.
+如果有效且已授权，授权服务器将按照第3.2.3节的描述颁发访问令牌。
 
-The authorization server MAY issue a new refresh token, in which case the client MUST discard the old refresh token and replace it with the new refresh token.
+授权服务器可以颁发一个新的刷新令牌，在这种情况下，客户端必须丢弃旧的刷新令牌，并用新的刷新令牌替换它。
 
-=== Refresh Token Recommendations
+=== 刷新令牌建议
 
-The authorization server MAY revoke the old refresh token after issuing a new refresh token to the client. If a new refresh token is issued, the refresh token scope MUST be identical to that of the refresh token included by the client in the request.
+在向客户端颁发新的刷新令牌后，授权服务器可以撤销旧的刷新令牌。如果颁发了新的刷新令牌，那么刷新令牌的范围必须与客户端在请求中包含的刷新令牌的范围相同。
 
-Authorization servers MAY revoke refresh tokens automatically in case of a security event, such as:
+在发生安全事件时，授权服务器可以自动撤销刷新令牌，例如：
 
-* password change
+* 密码更改
 
-* logout at the authorization server
+* 在授权服务器注销
 
-Refresh tokens SHOULD expire if the client has been inactive for some time, i.e., the refresh token has not been used to obtain new access tokens for some time. The expiration time is at the discretion of the authorization server. It might be a global value or determined based on the client policy or the grant associated with the refresh token (and its sensitivity).
+如果客户端已有一段时间未活动，即刷新令牌已有一段时间未用于获取新的访问令牌，那么刷新令牌应过期。过期时间由授权服务器自行决定。它可能是全局值，也可能是根据客户端策略或与刷新令牌关联的授权授予（及其敏感性）来确定的。
 
-== Extension Grants
+== 扩展授予
 
-The client uses an extension grant type by specifying the grant type using an absolute URI (defined by the authorization server) as the value of the grant_type parameter of the token endpoint, and by adding any additional parameters necessary.
+客户端通过使用绝对URI（由授权服务器定义）作为令牌端点的grant_type参数的值来指定授予类型，并通过添加任何必要的附加参数，来使用扩展授予类型。
 
-For example, to request an access token using the Device Authorization Grant as defined by [RFC8628] after the user has authorized the client on a separate device, the client makes the following HTTP request (with extra line breaks for display purposes only):
+例如，在用户在另一台设备上授权客户端后，按照[{RFC8628}]的定义使用设备授权授予来请求访问令牌，客户端会发出以下HTTP请求（仅为了显示目的而添加了额外的换行符）：
 
 ----
 POST /token HTTP/1.1 +
@@ -427,5 +427,5 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code
 &client_id=C409020731
 ----
 
-If the access token request is valid and authorized, the authorization server issues an access token and optional refresh token as described in Section 3.2.3. If the request failed client authentication or is invalid, the authorization server returns an error response as described in Section 3.2.4.
+如果访问令牌请求有效且已授权，授权服务器将按照第3.2.3节的描述颁发访问令牌和可选的刷新令牌。 如果请求未能通过客户端身份验证或无效，授权服务器将按照第3.2.4节的描述返回错误响应。
 

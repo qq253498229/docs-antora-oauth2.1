@@ -1,34 +1,33 @@
-= Appendix D. Extensions
+= 附录D. 扩展
 
-Below is a list of well-established extensions at the time of publication:
+以下是发布时已确立的一些扩展的列表：
 
 * [RFC9068]: JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens
-** This specification defines a profile for issuing OAuth access tokens in JSON Web Token (JWT) format.
+** 本规范定义了以JSON Web Token (JWT)格式颁发OAuth访问令牌的配置文件。
 * [RFC8628]: OAuth 2.0 Device Authorization Grant
-** The Device Authorization Grant (formerly known as the Device Flow) is an extension that enables devices with no browser or limited input capability to obtain an access token.
-This is commonly used by smart TV apps, or devices like hardware video encoders that can stream video to a streaming video service.
+** 设备授权许可（以前称为设备流）是一种扩展，它使没有浏览器或输入能力有限的设备能够获得访问令牌。 这通常被智能电视应用程序或可以向流媒体视频服务流式传输视频的硬件设备（如硬件视频编码器）所使用。
 * [RFC8414]: Authorization Server Metadata
-** Authorization Server Metadata (also known as OAuth Discovery) defines an endpoint clients can use to look up the information needed to interact with a particular OAuth server, such as the location of the authorization and token endpoints and the supported grant types.
+** 授权服务器元数据（也称为OAuth发现）定义了一个端点，客户端可以使用该端点来查找与特定OAuth服务器交互所需的信息，例如授权和令牌端点的位置以及支持的授权类型。
 * [RFC8707]: Resource Indicators
-** Provides a way for the client to explicitly signal to the authorization server where it intends to use the access token it is requesting.
+** 提供了一种方式，使客户端能够向授权服务器明确指示它打算在哪里使用它正在请求的访问令牌。
 * [RFC7591]: Dynamic Client Registration
-** Dynamic Client Registration provides a mechanism for programmatically registering clients with an authorization server.
+** 动态客户端注册提供了一种机制，用于通过授权服务器以编程方式注册客户端。
 * [RFC9449]: Demonstrating Proof of Possession (DPoP)
-** DPoP describes a mechanism of binding tokens to the clients they were issued to, and providing proof of that binding in an HTTP header when making requests.
+** DPoP描述了一种机制，该机制通过应用程序级别的所有权证明机制将令牌绑定到它们被颁发的客户端，并在发出请求时在HTTP头中提供该绑定的证明。
 * [RFC8705]: Mutual TLS
-** Mutual TLS describes a mechanism of binding tokens to the clients they were issued to, as well as a client authentication mechanism, via TLS certificate authentication.
+** Mutual TLS描述了一种机制，该机制通过TLS证书认证将令牌绑定到它们被颁发的客户端，以及一种客户端认证机制。
 * [RFC7662]: Token Introspection
-** The Token Introspection extension defines a mechanism for resource servers to obtain information about access tokens.
+** 令牌内省扩展定义了一种机制，使资源服务器能够获得有关访问令牌的信息。
 * [RFC7009]: Token Revocation
-** The Token Revocation extension defines a mechanism for clients to indicate to the authorization server that an access token is no longer needed.
+** 令牌撤销扩展定义了一种机制，使客户端能够向授权服务器指示某个访问令牌不再需要。
 * [RFC9126]: Pushed Authorization Requests
-** The Pushed Authorization Requests extension describes a technique of initiating an OAuth flow from the back channel, providing better security and more flexibility for building complex authorization requests.
+** 推送授权请求扩展描述了一种从后通道启动OAuth流程的技术，为构建复杂的授权请求提供了更好的安全性和更大的灵活性。
 * [RFC9207]: Authorization Server Issuer Identification
-** The iss parameter in the authorization response indicates the identity of the authorization server to prevent mix-up attacks in the client.
+** 授权响应中的iss参数指示授权服务器的身份，以防止在客户端发生混淆攻击。
 * [RFC9396]: Rich Authorization Requests
-** Rich Authorization Requests specifies a new parameter authorization_details that is used to carry fine-grained authorization data in the OAuth authorization request.
+** 丰富授权请求指定了一个新的参数authorization_details，该参数用于在OAuth授权请求中携带细粒度的授权数据。
 * [RFC9449]: Demonstrating Proof of Possession (DPoP)
-** DPoP describes a mechanism for sender-constraining OAuth 2.0 tokens via a proof-of-possession mechanism on the application level.
+** DPoP描述了一种机制，该机制通过应用程序级别的所有权证明机制对发送者进行约束，从而限制OAuth 2.0令牌的使用。
 * [RFC9470]: Step-Up Authentication Challenge Protocol
-** Step-Up Auth describes a mechanism that resource servers can use to signal to a client that the authentication event associated with the access token of the current request does not meet its authentication requirements.
+** Step-Up Auth描述了一种机制，资源服务器可以使用该机制向客户端发出信号，表明与当前请求的访问令牌相关联的认证事件不符合其认证要求。
 

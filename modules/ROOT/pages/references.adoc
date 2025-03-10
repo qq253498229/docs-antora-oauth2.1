@@ -1,6 +1,6 @@
-= References
+= 参考文献
 
-== Normative References
+== 规范性引用文件
 
 [[BCP195]]
 *[BCP195]*::
@@ -102,7 +102,7 @@ WHATWG, "Fetch Standard: CORS protocol", June 2023, <https://fetch.spec.whatwg.o
 *[WHATWG.URL]*::
 WHATWG, "URL", May 2022, <https://url.spec.whatwg.org/>.
 
-== Informative References
+== 资料性引用文件
 
 [[CSP-2]]
 *[CSP-2]*::

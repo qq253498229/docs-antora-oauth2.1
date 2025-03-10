@@ -1,6 +1,5 @@
-= IANA Considerations
+= IANA考虑因素
 
-This document does not require any IANA actions.
+本文档不需要任何IANA操作。
 
-All referenced registries are defined by [RFC6749] and related documents that this work is based upon. No changes to those registries are required by this specification.
-
+所有引用的注册表均由[{RFC6749}]及本文档所基于的相关文档定义。本规范不需要对这些注册表进行任何更改。

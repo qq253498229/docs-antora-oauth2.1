@@ -1,284 +1,208 @@
-= Security Considerations
+= 安全考虑
 
-As a flexible and extensible framework, OAuth's security considerations depend on many factors.
-The following sections provide implementers with security guidelines focused on the three client profiles described in Section 2.1: web application, browser-based application, and native application.
+作为一个灵活且可扩展的框架，OAuth的安全考虑取决于许多因素。以下部分针对第2.1节中描述的三种客户端配置文件（Web应用程序、基于浏览器的应用程序和本机应用程序）为实施者提供了安全指南。
 
-A comprehensive OAuth security model and analysis, as well as background for the protocol design, is provided by [RFC6819] and [I-D.ietf-oauth-security-topics].
+[{RFC6819}]和[xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]提供了全面的OAuth安全模型和分析，以及协议设计的背景。
 
-== Access Token Security Considerations
+== 访问令牌安全考虑
 
-=== Security Threats
+=== 安全威胁
 
-The following list presents several common threats against protocols utilizing some form of tokens.
-This list of threats is based on NIST Special Publication 800-63 [NIST800-63].
+以下列表列出了针对使用某种形式令牌的协议的一些常见威胁。此威胁列表基于NIST Special Publication 800-63 [xref:references.adoc#NIST800-63[NIST800-63]]。
 
-==== Access token manufacture/modification
+==== 访问令牌伪造/修改
 
-An attacker may generate a bogus access token or modify the token contents (such as the authentication or attribute statements) of an existing token, causing the resource server to grant inappropriate access to the client.
-For example, an attacker may modify the token to extend the validity period; a malicious client may modify the assertion to gain access to information that they should not be able to view.
+攻击者可能会生成一个伪造的访问令牌或修改现有令牌的令牌内容（如身份验证或属性声明），导致资源服务器向客户端授予不适当的访问权限。例如，攻击者可能会修改令牌以延长有效期；恶意客户端可能会修改断言以获得他们本应无法查看的信息的访问权限。
 
-==== Access token disclosure
+==== 访问令牌泄露
 
-Access tokens may contain authentication and attribute statements that include sensitive information.
+访问令牌可能包含身份验证和属性声明，其中包括敏感信息。
 
-==== Access token redirect
+==== 访问令牌重定向
 
-An attacker uses an access token generated for consumption by one resource server to gain access to a different resource server that mistakenly believes the token to be for it.
+攻击者使用为一个资源服务器生成的访问令牌来访问另一个错误地认为该令牌是为其生成的不同资源服务器。
 
-==== Access token replay
+==== 访问令牌重放
 
-An attacker attempts to use an access token that has already been used with that resource server in the past.
+攻击者尝试使用之前已经与该资源服务器使用过的访问令牌。
 
-=== Threat Mitigation
+=== 威胁缓解
 
-A large range of threats can be mitigated by protecting the contents of the access token by using a digital signature.
+通过使用数字签名保护访问令牌的内容，可以缓解大量威胁。
 
-Alternatively, a bearer token can contain a reference to authorization information, rather than encoding the information directly.
-Using a reference may require an extra interaction between a resource server and authorization server to resolve the reference to the authorization information.
-The mechanics of such an interaction are not defined by this specification, but one such mechanism is defined in Token Introspection [RFC7662].
+或者，持有者令牌可以包含对授权信息的引用，而不是直接编码信息。使用引用可能需要资源服务器和授权服务器之间进行额外的交互以解决对授权信息的引用。本规范未定义此类交互的机制，但Token Introspection [{RFC7662}]中定义了一种此类机制。
 
-This document does not specify the encoding or the contents of the access token; hence, detailed recommendations about the means of guaranteeing access token integrity protection are outside the scope of this specification.
-One example of an encoding and signing mechanism for access tokens is described in JSON Web Token Profile for Access Tokens [RFC9068].
+本文档未指定访问令牌的编码或内容；因此，关于保证访问令牌完整性保护的详细建议不在本规范的范围内。访问令牌的编码和签名机制的一个示例在JSON Web Token Profile for Access Tokens [{RFC9068}]中进行了描述。
 
-To deal with access token redirects, it is important for the authorization server to include the identity of the intended recipients (the audience), typically a single resource server (or a list of resource servers), in the token.
-Restricting the use of the token to a specific scope is also RECOMMENDED.
+为了处理访问令牌重定向，授权服务器必须在令牌中包含预期接收者（受众）的身份，通常是单个资源服务器（或资源服务器列表）。还建议将令牌的使用限制在特定范围内。
 
-If cookies are transmitted without TLS protection, any information contained in them is at risk of disclosure.
-Therefore, Bearer tokens MUST NOT be stored in cookies that can be sent in the clear, as any information in them is at risk of disclosure.
-See "HTTP State Management Mechanism" [RFC6265] for security considerations about cookies.
+如果cookie在没有TLS保护的情况下传输，则其中包含的任何信息都存在泄露的风险。因此，绝对不能在可以明文发送的cookie中存储持有者令牌，因为其中的任何信息都存在泄露的风险。有关cookie的安全考虑，请参阅“HTTP State Management Mechanism” [{RFC6265}]。
 
-In some deployments, including those utilizing load balancers, the TLS connection to the resource server terminates prior to the actual server that provides the resource.
-This could leave the token unprotected between the front-end server where the TLS connection terminates and the back-end server that provides the resource.
-In such deployments, sufficient measures MUST be employed to ensure confidentiality of the access token between the front-end and back-end servers; encryption of the token is one such possible measure.
+在某些部署中（包括使用负载均衡器的部署），到资源服务器的TLS连接在实际提供资源的服务器之前终止。这可能会导致在TLS连接终止的前端服务器和提供资源的后端服务器之间，令牌未受保护。在此类部署中，必须采取足够措施以确保前端服务器和后端服务器之间访问令牌的机密性；对令牌进行加密是此类可能措施中的一种。
 
-=== Summary of Recommendations
+===  建议总结
 
-==== Safeguard bearer tokens
+==== 保护承载令牌
 
-Client implementations MUST ensure that bearer tokens are not leaked to unintended parties, as they will be able to use them to gain access to protected resources.
-This is the primary security consideration when using bearer tokens and underlies all the more specific recommendations that follow.
+客户端实现必须确保承载令牌不会泄露给非预期方，因为非预期方能够使用这些令牌访问受保护资源。这是使用承载令牌时的首要安全考虑，也是后续所有更具体建议的基础。
 
-==== Validate TLS certificate chains
+==== 验证TLS证书链
 
-The client MUST validate the TLS certificate chain when making requests to protected resources.
-Failing to do so may enable DNS hijacking attacks to steal the token and gain unintended access.
+客户端在向受保护资源发出请求时，必须验证TLS证书链。如果不这样做，可能会导致DNS劫持攻击，从而窃取令牌并获得非预期访问权限。
 
-==== Always use TLS (https)
+==== 始终使用TLS（https）
 
-Clients MUST always use TLS (https) or equivalent transport security when making requests with bearer tokens.
-Failing to do so exposes the token to numerous attacks that could give attackers unintended access.
+客户端在使用承载令牌发出请求时，必须始终使用TLS（https）或等效的传输安全协议。如果不这样做，会使令牌面临多种攻击，从而可能让攻击者获得非预期访问权限。
 
-==== Don't store bearer tokens in HTTP cookies
+==== 不要在HTTP cookie中存储承载令牌
 
-Implementations MUST NOT store bearer tokens within cookies that can be sent in the clear (which is the default transmission mode for cookies).
-Implementations that do store bearer tokens in cookies MUST take precautions against cross-site request forgery.
+实现中不得在可以以明文发送的cookie（这是cookie的默认传输模式）中存储承载令牌。确实需要在cookie中存储承载令牌的实现必须采取预防措施，防范跨站请求伪造攻击。
 
-==== Issue short-lived bearer tokens
+==== 颁发短期承载令牌
 
-Authorization servers SHOULD issue short-lived bearer tokens, particularly when issuing tokens to clients that run within a web browser or other environments where information leakage may occur.
-Using short-lived bearer tokens can reduce the impact of them being leaked.
+授权服务器应当颁发短期承载令牌，特别是在向在Web浏览器或其他可能发生信息泄露的环境中运行的客户端颁发令牌时。使用短期承载令牌可以减轻令牌泄露所带来的影响。
 
-==== Issue scoped bearer tokens
+==== 颁发限定范围的承载令牌
 
-Authorization servers SHOULD issue bearer tokens that contain an audience restriction, scoping their use to the intended relying party or set of relying parties.
+授权服务器应当颁发包含受众限制的承载令牌，将其使用范围限定为预期的依赖方或依赖方集合。
 
-==== Don't pass bearer tokens in page URLs
+==== 不要在页面URL中传递承载令牌
 
-Bearer tokens MUST NOT be passed in page URLs (for example, as query string parameters).
-Instead, bearer tokens SHOULD be passed in HTTP message headers or message bodies for which confidentiality measures are taken.
-Browsers, web servers, and other software may not adequately secure URLs in the browser history, web server logs, and other data structures.
-If bearer tokens are passed in page URLs, attackers might be able to steal them from the history data, logs, or other unsecured locations.
+绝对不要在页面URL中传递承载令牌（例如，作为查询字符串参数）。相反，承载令牌应当在采取了保密措施的HTTP消息头或消息体中传递。浏览器、Web服务器和其他软件可能无法充分保护浏览器历史记录、Web服务器日志和其他数据结构中的URL。如果在页面URL中传递承载令牌，攻击者可能会从历史数据、日志或其他未受保护的位置窃取它们。
 
-=== Access Token Privilege Restriction
+=== 访问令牌权限限制
 
-The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case.
-This prevents clients from exceeding the privileges authorized by the resource owner.
-It also prevents users from exceeding their privileges authorized by the respective security policy.
-Privilege restrictions also help to reduce the impact of access token leakage.
+与访问令牌相关联的权限应仅限于特定应用程序或用例所需的最小权限。这可以防止客户端超出资源所有者授权的权限。同时，还可以防止用户超出各自安全策略授权的权限。权限限制还有助于减轻访问令牌泄露的影响。
 
-In particular, access tokens SHOULD be restricted to certain resource servers (audience restriction), preferably to a single resource server.
-To put this into effect, the authorization server associates the access token with certain resource servers and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular resource server.
-If not, the resource server MUST refuse to serve the respective request.
-Clients and authorization servers MAY utilize the parameters scope or resource as specified in this document and [RFC8707], respectively, to determine the resource server they want to access.
+特别是，访问令牌应仅限于特定的资源服务器（受众限制），最好仅限于单个资源服务器。为实现这一点，授权服务器将访问令牌与特定的资源服务器相关联，并且每个资源服务器都有义务验证每个请求中随附的访问令牌是否打算用于该特定的资源服务器。如果不是，资源服务器必须拒绝处理相应的请求。客户端和授权服务器可以利用本文件和[RFC8707]中分别指定的scope或resource参数来确定它们想要访问的资源服务器。
 
-Additionally, access tokens SHOULD be restricted to certain resources and actions on resource servers or resources.
-To put this into effect, the authorization server associates the access token with the respective resource and actions and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular action on the particular resource.
-If not, the resource server must refuse to serve the respective request.
-Clients and authorization servers MAY utilize the parameter scope and authorization_details as specified in [RFC9396] to determine those resources and/or actions.
+此外，访问令牌应仅限于资源服务器或资源上的某些资源和操作。为实现这一点，授权服务器将访问令牌与相应的资源和操作相关联，并且每个资源服务器都有义务验证每个请求中随附的访问令牌是否打算用于特定资源上的特定操作。如果不是，资源服务器必须拒绝处理相应的请求。客户端和授权服务器可以利用[RFC9396]中指定的scope和authorization_details参数来确定这些资源和/或操作。
 
-== Client Authentication
+== 客户端认证
 
-Depending on the overall process of client registration and credential lifecycle management, this may affect the confidence an authorization server has in a particular client.
+根据客户端注册和凭证生命周期管理的整体流程，这可能会影响授权服务器对特定客户端的信任度。
 
-For example, authentication of a dynamically registered client does not prove the identity of the client, it only ensures that repeated requests to the authorization server were made from the same client instance.
-Such clients may be limited in terms of which scopes they are allowed to request, or may have other limitations such as shorter token lifetimes.
+例如，对动态注册的客户端进行认证并不能证明客户端的身份，它只能确保向授权服务器发出的重复请求来自同一客户端实例。此类客户端在允许请求的范围方面可能受到限制，或者可能有其他限制，如更短的令牌生命周期。
 
-In contrast, if there is a registered application whose developer's identity was verified, who signed a contract and is issued a client secret that is only used in a secure backend service, the authorization server might allow this client to request more sensitive scopes or to be issued longer-lasting tokens.
+相比之下，如果存在一个已注册的应用程序，其开发者的身份已经过验证，签订了合同，并且只在一个安全后端服务中使用颁发的客户端密钥，那么授权服务器可能会允许此客户端请求更敏感的范围或颁发持续时间更长的令牌。
 
-== Client Impersonation
+== 客户端冒充
 
-If a confidential client has its credentials stolen, a malicious client can impersonate the client and obtain access to protected resources.
+如果机密客户端的凭据被盗，恶意客户端可以冒充该客户端并获得对受保护资源的访问权限。
 
-The authorization server SHOULD enforce explicit resource owner authentication and provide the resource owner with information about the client and the requested authorization scope and lifetime.
-It is up to the resource owner to review the information in the context of the current client and to authorize or deny the request.
+授权服务器应该强制执行明确的资源所有者认证，并向资源所有者提供有关客户端和请求的授权范围及生命周期的信息。资源所有者需要根据当前客户端的上下文审查这些信息，并授权或拒绝请求。
 
-The authorization server SHOULD NOT process repeated authorization requests automatically (without active resource owner interaction) without authenticating the client or relying on other measures to ensure that the repeated request comes from the original client and not an impersonator.
+授权服务器在未经客户端认证或依赖其他措施确保重复请求来自原始客户端而非冒充者的情况下，不应自动（无需资源所有者主动交互）处理重复的授权请求。
 
-=== Impersonation of Native Apps
+=== 原生应用的冒充
 
-As stated above, the authorization server SHOULD NOT process authorization requests automatically without user consent or interaction, except when the identity of the client can be assured.
-This includes the case where the user has previously approved an authorization request for a given client ID -- unless the identity of the client can be proven, the request SHOULD be processed as if no previous request had been approved.
+如上所述，除非可以确保客户端的身份，否则授权服务器不应自动处理授权请求，而无需用户同意或交互。这包括用户之前已经为给定客户端ID批准了授权请求的情况——除非可以证明客户端的身份，否则应按照之前没有批准过任何请求来处理该请求。
 
-Measures such as claimed https scheme redirects MAY be accepted by authorization servers as identity proof.
-Some operating systems may offer alternative platform-specific identity features that MAY be accepted, as appropriate.
+授权服务器可以接受诸如声称的https方案重定向等措施作为身份证明。一些操作系统可能会提供可接受的替代平台特定身份功能，视情况而定。
 
-=== Access Token Privilege Restriction
+=== 访问令牌权限限制
 
-The client SHOULD request access tokens with the minimal scope necessary.
-The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with fewer scopes than requested.
+客户端应该请求具有最小必要范围的访问令牌。授权服务器在选择如何满足请求的范围时，应该考虑客户端的身份，并且可能会颁发范围小于请求的访问令牌。
 
-The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case.
-This prevents clients from exceeding the privileges authorized by the resource owner.
-It also prevents users from exceeding their privileges authorized by the respective security policy.
-Privilege restrictions also help to reduce the impact of access token leakage.
+与访问令牌相关联的权限应该限制为特定应用程序或用例所需的最小权限。这可以防止客户端超出资源所有者授权的权限。还可以防止用户超出各自安全策略授权的权限。权限限制还有助于减少访问令牌泄露的影响。
 
-In particular, access tokens SHOULD be restricted to certain resource servers (audience restriction), preferably to a single resource server.
-To put this into effect, the authorization server associates the access token with certain resource servers and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular resource server.
-If not, the resource server MUST refuse to serve the respective request.
-Clients and authorization servers MAY utilize the parameters scope or resource as specified in [RFC8707], respectively, to determine the resource server they want to access.
+特别是，访问令牌应该限制为某些资源服务器（受众限制），最好限制为单个资源服务器。为了实施这一点，授权服务器将访问令牌与某些资源服务器相关联，并且每个资源服务器都有义务验证每个请求中发送的访问令牌是否旨在用于该特定资源服务器。如果不是，资源服务器必须拒绝处理相应的请求。客户端和授权服务器可以利用[{RFC8707}]中分别指定的scope或resource参数来确定它们要访问的资源服务器。
 
-== Client Impersonating Resource Owner
+== 客户端冒充资源所有者
 
-Resource servers may make access control decisions based on the identity of a resource owner for which an access token was issued, or based on the identity of a client in the client credentials grant.
-If both options are possible, depending on the details of the implementation, a client's identity may be mistaken for the identity of a resource owner.
-For example, if a client is able to choose its own client_id during registration with the authorization server, a malicious client may set it to a value identifying an end user (e.g., a sub value if OpenID Connect is used).
-If the resource server cannot properly distinguish between access tokens issued to clients and access tokens issued to end users, the client may then be able to access resource of the end user.
+资源服务器可能会根据为其颁发访问令牌的资源所有者的身份，或根据客户端凭据授权中的客户端身份来做出访问控制决策。如果两种选项都可能，则取决于实现的细节，客户端的身份可能会被误认为资源所有者的身份。 例如，如果客户端能够在授权服务器注册期间选择自己的client_id，则恶意客户端可能会将其设置为标识最终用户的值（例如，如果使用OpenID Connect，则为sub值）。如果资源服务器无法正确区分颁发给客户端的访问令牌和颁发给最终用户的访问令牌，则客户端可能能够访问最终用户的资源。
 
-If the authorization server has a common namespace for client IDs and user identifiers, causing the resource server to be unable to distinguish an access token authorized by a resource owner from an access token authorized by a client itself, authorization servers SHOULD NOT allow clients to influence their client_id or any other Claim if that can cause confusion with a genuine resource owner.
-Where this cannot be avoided, authorization servers MUST provide other means for the resource server to distinguish between the two types of access tokens.
+如果授权服务器具有客户端ID和用户标识符的通用命名空间，导致资源服务器无法区分由资源所有者授权的访问令牌和由客户端自身授权的访问令牌，那么授权服务器不应允许客户端影响其client_id或任何其他声明（如果这会造成与真实资源所有者的混淆）。如果无法避免这种情况，授权服务器必须为资源服务器提供其他手段来区分这两种类型的访问令牌。
 
-== Authorization Code Security Considerations
+== 授权码安全考虑
 
-=== Authorization Code Injection
+=== 授权码注入
 
-Authorization code injection is an attack where the client receives an authorization code from the attacker in its redirect URI instead of the authorization code from the legitimate authorization server.
-Without protections in place, there is no mechanism by which the client can know that the attack has taken place.
-Authorization code injection can lead to both the attacker obtaining access to a victim's account, as well as a victim accidentally gaining access to the attacker's account.
+授权码注入是一种攻击，攻击者使客户端在其重定向URI中接收到来自攻击者的授权码，而不是来自合法授权服务器的授权码。如果没有相应的保护措施，客户端就没有机制来知道攻击已经发生。授权码注入可能导致攻击者获得受害者的帐户访问权限，同时也可能导致受害者意外获得攻击者帐户的访问权限。
 
-=== Countermeasures
+=== 应对措施
 
-To prevent injection of authorization codes into the client, using code_challenge and code_verifier is REQUIRED for clients, and authorization servers MUST enforce their use, unless both of the following criteria are met:
+为防止授权码被注入到客户端中，客户端必须使用code_challenge和code_verifier，授权服务器必须强制执行其使用，除非同时满足以下两个条件：
 
-* The client is a confidential client.
+* 客户端是机密客户端。
 
-* In the specific deployment and the specific request, there is reasonable assurance by the authorization server that the client implements the OpenID Connect nonce mechanism properly.
+* 在特定的部署和特定的请求中，授权服务器有合理保证认为客户端正确实现了OpenID Connect nonce机制。
 
-In this case, using and enforcing code_challenge and code_verifier is still RECOMMENDED.
+在这种情况下，仍建议使用并强制执行code_challenge和code_verifier。
 
-The code_challenge or OpenID Connect nonce value MUST be transaction-specific and securely bound to the client and the user agent in which the transaction was started.
-If a transaction leads to an error, fresh values for code_challenge or nonce MUST be chosen.
+code_challenge或OpenID Connect nonce值必须是特定于事务的，并且与启动事务的客户端和用户代理安全绑定。如果事务导致错误，必须为code_challenge或nonce选择新的值。
 
-Relying on the client to validate the OpenID Connect nonce parameter means the authorization server has no way to confirm that the client has actually protected itself against authorization code injection attacks.
-If an attacker is able to inject an authorization code into a client, the client would still exchange the injected authorization code and obtain tokens, and would only later reject the ID token after validating the nonce and seeing that it doesn't match.
-In contrast, the authorization server enforcing the code_challenge and code_verifier parameters provides a higher security outcome, since the authorization server is able to recognize the authorization code injection attack pre-emtpively and avoid issuing any tokens in the first place.
+依赖客户端来验证OpenID Connect nonce参数意味着授权服务器无法确认客户端是否实际上已经保护自己免受授权码注入攻击。如果攻击者能够将授权码注入到客户端中，客户端仍然会交换注入的授权码并获得令牌，只有在验证nonce后发现不匹配时才会拒绝ID令牌。相比之下，授权服务器强制执行code_challenge和code_verifier参数提供了更高的安全性结果，因为授权服务器能够预先识别授权码注入攻击，并首先避免发放任何令牌。
 
-Historic note: Although PKCE [RFC7636] (where the code_challenge and code_verifier parameters were created) was originally designed as a mechanism to protect native apps from authorization code exfiltration attacks, all kinds of OAuth clients, including web applications and other confidential clients, are susceptible to authorziation code injection attacks, which are solved by the code_challenge and code_verifier mechanism.
+历史备注：尽管PKCE[{RFC7636}]（其中创建了code_challenge和code_verifier参数）最初被设计为保护本机应用程序免受授权码渗出攻击的机制，但包括Web应用程序和其他机密客户端在内的所有类型的OAuth客户端都容易受到授权码注入攻击，而code_challenge和code_verifier机制可以解决这些问题。
 
-=== Reuse of Authorization Codes
+=== 授权码重用
 
-Several types of attacks are possible if authorization codes are able to be used more than once.
+如果授权码能够被多次使用，则可能发生多种类型的攻击。
 
-As described in Section 4.1.3, the authorization server must reject a token request and revoke any issued tokens when receiving a second valid request with an authorization code that has already been used to issue an access token.
-If an attacker is able to exfiltrate an authorization code and use it before the legitimate client, the attacker will obtain the access token and the legitimate client will not.
-Revoking any issued tokens means the attacker's tokens will then be revoked, stopping the attack from proceeding any further.
+如第4.1.3节所述，当授权服务器收到包含已用于发放访问令牌的授权码的第二个有效请求时，必须拒绝令牌请求并撤销已发放的任何令牌。如果攻击者能够渗出授权码并在合法客户端之前使用它，攻击者将获得访问令牌，而合法客户端则不会。撤销已发放的令牌意味着攻击者的令牌也将被撤销，从而阻止攻击进一步进行。
 
-However, the authorization server should only revoke issued tokens if the request containing the authorization code is also valid, including any other parameters such as the code_verifier and client authentication.
-The authorization server SHOULD NOT revoke any issued tokens when receiving a replayed authorization code that contains invalid parameters.
-If it were to do so, this would create a denial of service opportunity for an attacker who is able to obtain an authorization code but unable to obtain the client authentication or code_verifier by sending an invalid authorization code request before the legitimate client and thereby revoking the legitimate client's tokens once it makes the valid request.
+然而，授权服务器只有在包含授权码的请求也有效（包括任何其他参数，如code_verifier和客户端身份验证）的情况下，才应撤销已发放的令牌。授权服务器在收到包含无效参数的重复授权码时，不应撤销已发放的令牌。如果这样做，将为能够获得授权码但无法在合法客户端之前通过发送无效授权码请求获得客户端身份验证或code_verifier的攻击者创造拒绝服务的机会，从而在合法客户端发出有效请求时撤销其令牌。
 
-=== HTTP 307 Redirect
+=== HTTP 307 重定向
 
-An authorization server which redirects a request that potentially contains user credentials MUST NOT use the 307 status code (Section 15.4.8 of [RFC9110]) for redirection.
-If an HTTP redirection (and not, for example, JavaScript) is used for such a request, AS SHOULD use the status code 303 ("See Other").
+一个可能包含用户凭证的重定向请求的授权服务器，不得使用307状态码（[{RFC9110}] 第15.4.8节）进行重定向。如果对此类请求使用HTTP重定向（而非例如JavaScript），授权服务器（AS）应使用303状态码（“参见其他”）。
 
-At the authorization endpoint, a typical protocol flow is that the AS prompts the user to enter their credentials in a form that is then submitted (using the POST method) back to the authorization server.
-The AS checks the credentials and, if successful, redirects the user agent to the client's redirect URI.
+在授权端点，一个典型的协议流程是授权服务器提示用户在表单中输入其凭证，然后使用POST方法将该表单提交回授权服务器。授权服务器检查凭证，如果成功，则将用户代理重定向到客户端的重定向URI。
 
-If the status code 307 were used for redirection, the user agent would send the user credentials via a POST request to the client.
+如果重定向使用307状态码，用户代理将通过POST请求向客户端发送用户凭证。
 
-This discloses the sensitive credentials to the client.
-If the client is malicious, it can use the credentials to impersonate the user at the AS.
+这将敏感凭证暴露给客户端。如果客户端是恶意的，它可以使用这些凭证在授权服务器上冒充用户。
 
-The behavior might be unexpected for developers, but is defined in Section 15.4.8 of [RFC9110].
-This status code does not require the user agent to rewrite the POST request to a GET request and thereby drop the form data in the POST request content.
+这种行为可能对开发人员来说出乎意料，但在 [{RFC9110}] 第15.4.8节中有定义。此状态码不要求用户代理将POST请求重写为GET请求，从而丢弃POST请求内容中的表单数据。
 
-In HTTP [RFC9110], only the status code 303 unambigiously enforces rewriting the HTTP POST request to an HTTP GET request.
-For all other status codes, including the popular 302, user agents can opt not to rewrite POST to GET requests and therefore reveal the user credentials to the client.
-(In practice, however, most user agents will only show this behaviour for 307 redirects.)
+在HTTP [{RFC9110}] 中，只有303状态码可以明确地将HTTP POST请求重写为HTTP GET请求。对于所有其他状态码（包括常用的302），用户代理可以选择不将POST重写为GET请求，因此会将用户凭证暴露给客户端。（然而，在实践中，大多数用户代理仅对307重定向显示这种行为。）
 
-== Ensuring Endpoint Authenticity
+== 确保端点真实性
 
-The risk related to man-in-the-middle attacks is mitigated by the mandatory use of channel security mechanisms such as [RFC8446] for communicating with the Authorization and Token Endpoints.
-See Section 1.5 for further details.
+通过使用诸如[{RFC8446}]之类的通道安全机制与授权端点和令牌端点进行通信，可缓解与中间人攻击相关的风险。有关详细信息，请参阅第1.5节。
 
-== Credentials-Guessing Attacks
+== 凭据猜测攻击
 
-The authorization server MUST prevent attackers from guessing access tokens, authorization codes, refresh tokens, resource owner passwords, and client credentials.
+授权服务器必须防止攻击者猜测访问令牌、授权码、刷新令牌、资源所有者密码和客户端凭据。
 
-The probability of an attacker guessing generated tokens (and other credentials not intended for handling by end users) MUST be less than or equal to 2^(-128) and SHOULD be less than or equal to 2^(-160).
+攻击者猜测生成的令牌（以及其他不打算由最终用户处理的凭据）的概率必须小于或等于2^(-128)，并且应该小于或等于2^(-160)。
 
-The authorization server MUST utilize other means to protect credentials intended for end-user usage.
+授权服务器必须使用其他手段来保护打算供最终用户使用的凭据。
 
-== Phishing Attacks
+== 钓鱼攻击
 
-Wide deployment of this and similar protocols may cause end users to become inured to the practice of being redirected to websites where they are asked to enter their passwords.
-If end users are not careful to verify the authenticity of these websites before entering their credentials, it will be possible for attackers to exploit this practice to steal resource owners' passwords.
+广泛部署此协议和类似协议可能会导致最终用户对被重定向到要求他们输入密码的网站的做法习以为常。如果最终用户在输入凭据之前没有小心验证这些网站的真实性，攻击者就可能利用这种做法来窃取资源所有者的密码。
 
-Service providers should attempt to educate end users about the risks phishing attacks pose and should provide mechanisms that make it easy for end users to confirm the authenticity of their sites.
-Client developers should consider the security implications of how they interact with the user agent (e.g., external, embedded), and the ability of the end user to verify the authenticity of the authorization server.
+服务提供商应该尝试向最终用户宣传钓鱼攻击带来的风险，并应该提供机制，使最终用户能够轻松确认其网站的真实性。客户端开发人员应考虑他们与用户代理（例如外部、嵌入式）交互时的安全影响，以及最终用户验证授权服务器真实性的能力。
 
-See Section 1.5 for further details on mitigating the risk of phishing attacks.
+有关缓解钓鱼攻击风险的更多详细信息，请参阅第1.5节。
 
-== Cross-Site Request Forgery
+== 跨站请求伪造
 
-An attacker might attempt to inject a request to the redirect URI of the legitimate client on the victim's device, e.g., to cause the client to access resources under the attacker's control.
-This is a variant of an attack known as Cross-Site Request Forgery (CSRF).
+攻击者可能会尝试在受害者的设备上向合法客户端的重定向URI注入请求，例如，导致客户端访问攻击者控制的资源。这是跨站请求伪造（CSRF）攻击的一种变体。
 
-The traditional countermeasure is that clients pass a random value, also known as a CSRF Token, in the state parameter that links the request to the redirect URI to the user agent session as described.
-This countermeasure is described in detail in [RFC6819], Section 5.3.5. The same protection is provided by the code_verifier parameter or the OpenID Connect nonce value.
+传统的对策是，客户端在状态参数中传递一个随机值（也称为CSRF令牌），该参数将请求与重定向URI链接到用户代理会话，如所述。这一对策在[{RFC6819}]第5.3.5节中有详细描述。code_verifier参数或OpenID Connect nonce值也提供了相同的保护。
 
-When using code_verifier instead of state or nonce for CSRF protection, it is important to note that:
+当使用code_verifier代替state或nonce进行CSRF保护时，重要的是要注意：
 
-* Clients MUST ensure that the AS supports the code_challenge_method intended to be used by the client.
-If an authorization server does not support the requested method, state or nonce MUST be used for CSRF protection instead.
+* 客户端必须确保认证服务器（AS）支持客户端打算使用的code_challenge_method。如果授权服务器不支持请求的方法，则必须使用state或nonce进行CSRF保护。
 
-* If state is used for carrying application state, and integrity of its contents is a concern, clients MUST protect state against tampering and swapping.
-This can be achieved by binding the contents of state to the browser session and/or signed/encrypted state values [I-D.bradley-oauth-jwt-encoded-state].
+* 如果state用于携带应用程序状态，并且其内容完整性令人担忧，客户端必须保护state免受篡改和交换。这可以通过将state的内容绑定到浏览器会话和/或对state值进行签名/加密来实现[xref:references.adoc#I-D.bradley-oauth-jwt-encoded-state[I-D.bradley-oauth-jwt-encoded-state]]。
 
-AS therefore MUST provide a way to detect their supported code challenge methods either via AS metadata according to [RFC8414] or provide a deployment-specific way to ensure or determine support.
+因此，AS必须提供一种方法，通过根据[{RFC8414}]的AS元数据或提供特定于部署的方法来确保或确定支持，从而检测其支持的code challenge方法。
 
-== Clickjacking
+== 点击劫持攻击
 
-As described in Section 4.4.1.9 of [RFC6819], the authorization request is susceptible to clickjacking attacks, also called user interface redressing.
-In such an attack, an attacker embeds the authorization endpoint user interface in an innocuous context.
-A user believing to interact with that context, for example, clicking on buttons, inadvertently interacts with the authorization endpoint user interface instead.
-The opposite can be achieved as well: A user believing to interact with the authorization endpoint might inadvertently type a password into an attacker-provided input field overlaid over the original user interface.
-Clickjacking attacks can be designed such that users can hardly notice the attack, for example using almost invisible iframes overlaid on top of other elements.
+如[{RFC6819}]第4.4.1.9节所述，授权请求容易受到点击劫持攻击，也称为用户界面重放攻击。在这种攻击中，攻击者将授权端点用户界面嵌入到无害的上下文中。用户以为在与该上下文进行交互（例如，点击按钮），却无意中与授权端点用户界面进行了交互。相反的情况也可能发生：用户以为在与授权端点进行交互，却可能无意中在覆盖在原始用户界面之上的攻击者提供的输入字段中输入了密码。点击劫持攻击可以被设计得让用户几乎察觉不到攻击，例如，使用几乎不可见的iframe覆盖在其他元素之上。
 
-An attacker can use this vector to obtain the user's authentication credentials, change the scope of access granted to the client, and potentially access the user's resources.
+攻击者可以利用这一途径获取用户的身份验证凭据，更改授予客户端的访问范围，并可能访问用户的资源。
 
-Authorization servers MUST prevent clickjacking attacks.
-Multiple countermeasures are described in [RFC6819], including the use of the X-Frame-Options HTTP response header field and frame-busting JavaScript.
-In addition to those, authorization servers SHOULD also use Content Security Policy (CSP) level 2 [CSP-2] or greater.
+授权服务器必须防止点击劫持攻击。[{RFC6819}]中描述了多种应对措施，包括使用X-Frame-Options HTTP响应头字段和防框架破坏的JavaScript。除此之外，授权服务器还应使用内容安全策略（CSP）2级[xref:references.adoc#CSP-2[CSP-2]]或更高级别。
 
-To be effective, CSP must be used on the authorization endpoint and, if applicable, other endpoints used to authenticate the user and authorize the client (e.g., the device authorization endpoint, login pages, error pages, etc.).
-This prevents framing by unauthorized origins in user agents that support CSP.
-The client MAY permit being framed by some other origin than the one used in its redirection endpoint.
-For this reason, authorization servers SHOULD allow administrators to configure allowed origins for particular clients and/or for clients to register these dynamically.
+为了有效，必须在授权端点以及（如果适用）用于对用户进行身份验证和授权客户端的其他端点（例如，设备授权端点、登录页面、错误页面等）上使用CSP。这可以防止在用户代理中由未经授权的源进行框架。客户端可以允许由其重定向端点所使用的源之外的其他源进行框架。因此，授权服务器应允许管理员为特定客户端配置允许的源和/或允许客户端动态注册这些源。
 
-Using CSP allows authorization servers to specify multiple origins in a single response header field and to constrain these using flexible patterns (see [CSP-2] for details).
-Level 2 of this standard provides a robust mechanism for protecting against clickjacking by using policies that restrict the origin of frames (using frame-ancestors) together with those that restrict the sources of scripts allowed to execute on an HTML page (by using script-src).
-A non-normative example of such a policy is shown in the following listing:
+使用CSP允许授权服务器在单个响应头字段中指定多个源，并使用灵活的模式对这些源进行约束（有关详细信息，请参阅[xref:references.adoc#CSP-2[CSP-2]]）。该标准的2级提供了一种强大的机制，通过使用限制框架来源（使用frame-ancestors）的政策以及与限制允许在HTML页面上执行的脚本来源（通过使用script-src）的政策相结合，来防范点击劫持攻击。以下列表显示了此类政策的一个非规范性示例：
 
 ----
 HTTP/1.1 200 OK
@@ -288,107 +212,79 @@ X-Frame-Options: ALLOW-FROM https://ext.example.org:8000
 ...
 ----
 
-Because some user agents do not support [CSP-2], this technique SHOULD be combined with others, including those described in [RFC6819], unless such legacy user agents are explicitly unsupported by the authorization server.
-Even in such cases, additional countermeasures SHOULD still be employed.
+由于一些用户代理不支持[xref:references.adoc#CSP-2[CSP-2]]，因此应该将此技术与其他技术（包括[{RFC6819}]中描述的技术）结合使用，除非授权服务器明确不支持此类旧版用户代理。即使在这种情况下，仍然应该采取其他附加对策。
 
-== Code Injection and Input Validation
+== 代码注入和输入验证
 
-A code injection attack occurs when an input or otherwise external variable is used by an application unsanitized and causes modification to the application logic.
-This may allow an attacker to gain access to the application device or its data, cause denial of service, or introduce a wide range of malicious side-effects.
+当应用程序使用未经消毒的输入或其他外部变量，并导致应用程序逻辑被修改时，就会发生代码注入攻击。这可能会使攻击者获得对应用程序设备或其数据的访问权限、造成拒绝服务或引入各种恶意副作用。
 
-The authorization server and client MUST sanitize (and validate when possible) any value received -- in particular, the value of the state and redirect_uri parameters.
+授权服务器和客户端必须对接收到的任何值进行消毒（在可能的情况下进行验证），特别是state和redirect_uri参数的值。
 
-== Open Redirection
+== 开放重定向
 
-An open redirector is an endpoint that forwards a user's browser to an arbitrary URI obtained from a query parameter.
-Such endpoints are sometimes implemented, for example, to show a message before a user is then redirected to an external website, or to redirect users back to a URL they were intending to visit before being interrupted, e.g., by a login prompt.
+开放重定向器是一个端点，它将用户的浏览器转发到从查询参数中获得的任意URI。这样的端点有时会被实现，例如，在用户被重定向到外部网站之前显示一条消息，或者将用户重定向回他们在被中断（例如，登录提示）之前打算访问的URL。
 
-The following attacks can occur when an AS or client has an open redirector.
+当授权服务器（AS）或客户端存在开放重定向器时，可能会发生以下攻击。
 
-=== Client as Open Redirector
+=== 客户端作为开放重定向器
 
-Clients MUST NOT expose open redirectors.
-Attackers may use open redirectors to produce URLs pointing to the client and utilize them to exfiltrate authorization codes, as described in Section 4.1.1 of [I-D.ietf-oauth-security-topics].
-Another abuse case is to produce URLs that appear to point to the client.
-This might trick users into trusting the URL and follow it in their browser.
-This can be abused for phishing.
+客户端绝不能暴露开放重定向器。攻击者可能会利用开放重定向器生成指向客户端的URL，并利用它们来泄露授权代码，如 [xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]] 第4.1.1节所述。另一种滥用情况是生成看似指向客户端的URL。这可能会欺骗用户信任该URL并在其浏览器中访问。这可能会被用于网络钓鱼。
 
-In order to prevent open redirection, clients should only redirect if the target URLs are whitelisted or if the origin and integrity of a request can be authenticated.
-Countermeasures against open redirection are described by OWASP [owasp_redir].
+为了防止开放重定向，客户端只有在目标URL在白名单中或可以验证请求的原始来源和完整性时，才应进行重定向。OWASP描述了针对开放重定向的对策[xref:references.adoc#owasp_redir[owasp_redir]]。
 
-=== Authorization Server as Open Redirector
+=== 授权服务器作为开放重定向器
 
-Just as with clients, attackers could try to utilize a user's trust in the authorization server (and its URL in particular) for performing phishing attacks.
-OAuth authorization servers regularly redirect users to other web sites (the clients), but must do so in a safe way.
+与客户端一样，攻击者可能会尝试利用用户对授权服务器（尤其是其URL）的信任来执行网络钓鱼攻击。OAuth授权服务器经常会将用户重定向到其他网站（即客户端），但必须以安全的方式进行。
 
-Section 4.1.2.1 already prevents open redirects by stating that the AS MUST NOT automatically redirect the user agent in case of an invalid combination of client_id and redirect_uri.
+第4.1.2.1节已经通过规定授权服务器（AS）在client_id和redirect_uri组合无效的情况下不得自动重定向用户代理来防止开放重定向。
 
-However, an attacker could also utilize a correctly registered redirect URI to perform phishing attacks.
-The attacker could, for example, register a client via dynamic client registration [RFC7591] and execute one of the following attacks:
+然而，攻击者还可以利用正确注册的重定向URI来执行网络钓鱼攻击。例如，攻击者可以通过动态客户端注册[{RFC7591}]注册一个客户端，并执行以下攻击之一：
 
-. Intentionally send an erroneous authorization request, e.g., by using an invalid scope value, thus instructing the AS to redirect the user-agent to its phishing site.
-. Intentionally send a valid authorization request with client_id and redirect_uri controlled by the attacker.
-After the user authenticates, the AS prompts the user to provide consent to the request.
-If the user notices an issue with the request and declines the request, the AS still redirects the user agent to the phishing site.
-In this case, the user agent will be redirected to the phishing site regardless of the action taken by the user.
-. Intentionally send a valid silent authentication request (prompt=none) with client_id and redirect_uri controlled by the attacker.
-In this case, the AS will automatically redirect the user agent to the phishing site.
+. 故意发送一个错误的授权请求，例如，通过使用无效的scope值，从而指示AS将用户代理重定向到其钓鱼网站。
 
-The AS MUST take precautions to prevent these threats.
-The AS MUST always authenticate the user first and, with the exception of the silent authentication use case, prompt the user for credentials when needed, before redirecting the user.
-Based on its risk assessment, the AS needs to decide whether it can trust the redirect URI or not.
-It could take into account URI analytics done internally or through some external service to evaluate the credibility and trustworthiness content behind the URI, and the source of the redirect URI and other client data.
+. 故意发送一个有效的授权请求，其中client_id和redirect_uri由攻击者控制。在用户进行身份验证后，AS会提示用户为该请求提供同意。如果用户注意到请求有问题并拒绝该请求，AS仍然会将用户代理重定向到钓鱼网站。在这种情况下，无论用户采取什么操作，用户代理都会被重定向到钓鱼网站。
 
-The AS SHOULD only automatically redirect the user agent if it trusts the redirect URI.
-If the URI is not trusted, the AS MAY inform the user and rely on the user to make the correct decision.
+. 故意发送一个有效的静默身份验证请求（prompt=none），其中client_id和redirect_uri由攻击者控制。在这种情况下，AS会自动将用户代理重定向到钓鱼网站。
 
-== Authorization Server Mix-Up Mitigation
+授权服务器（AS）必须采取预防措施来防范这些威胁。AS必须先对用户进行身份验证，并且在重定向用户之前（静默身份验证用例除外），在需要时提示用户输入凭据。基于风险评估，AS需要决定是否信任重定向URI。它可以考虑内部或通过某些外部服务进行的URI分析来评估URI背后的内容和可信度以及重定向URI的来源和其他客户端数据。
 
-Mix-up is an attack on scenarios where an OAuth client interacts with two or more authorization servers and at least one authorization server is under the control of the attacker.
-This can be the case, for example, if the attacker uses dynamic registration to register the client at his own authorization server or if an authorization server becomes compromised.
+AS只有在信任重定向URI的情况下才应自动重定向用户代理。如果URI不受信任，AS可以通知用户并依赖用户做出正确决定。
 
-When an OAuth client can only interact with one authorization server, a mix-up defense is not required.
-In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks.
-Two different methods are discussed in the following.
+== 授权服务器混淆缓解
 
-For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to, bind this information to the user agent, and check that the authorization response was received from the correct issuer.
-Clients MUST ensure that the subsequent access token request, if applicable, is sent to the same issuer.
-The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow.
-If an issuer identifier is not available, for example, if neither OAuth metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] are used, a different unique identifier for this tuple or the tuple itself can be used instead.
-For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following.
+混淆是指OAuth客户端与两个或多个授权服务器交互，并且至少有一个授权服务器受攻击者控制的场景下的攻击。例如，如果攻击者使用动态注册在自己的授权服务器上注册客户端，或者授权服务器被攻破，就可能出现这种情况。
 
-Note: Just storing the authorization server URL is not sufficient to identify mix-up attacks.
-An attacker might declare an uncompromised AS's authorization endpoint URL as "their" AS URL, but declare a token endpoint under their own control.
+当OAuth客户端只能与一个授权服务器交互时，不需要进行混淆防御。然而，在OAuth客户端与两个或多个授权服务器交互的场景中，客户端必须防止混淆攻击。以下讨论两种不同的方法。
 
-See Section 4.4 of [I-D.ietf-oauth-security-topics] for a detailed description of several types of mix-up attacks.
+对于这两种防御方法，客户端必须存储每个授权请求的发送方（即授权服务器），将此信息与用户代理绑定，并检查授权响应是否来自正确的发送方。如果适用，客户端还必须确保后续的访问令牌请求发送给同一发送方。发送方通过相关元数据为要在流程中使用的授权端点和令牌端点的组合提供抽象标识符。如果无法使用发行者标识符，例如，如果不使用OAuth元数据[{RFC8414}]或OpenID Connect发现[xref:references.adoc#OpenID.Discovery[OpenID.Discovery]]，则可以使用此元组的另一个唯一标识符或元组本身。为了简洁起见，以下将此类特定于部署的标识符归为发行者（或发行者标识符）。
 
-=== Mix-Up Defense via Issuer Identification
+注意：仅存储授权服务器URL不足以识别混淆攻击。攻击者可能会将未受攻击的AS的授权端点URL声明为“其”AS URL，但将其控制下的令牌端点声明为自己的。
 
-This defense requires that the authorization server sends his issuer identifier in the authorization response to the client.
-When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier.
-If there is a mismatch, the client MUST abort the interaction.
+有关几种类型混淆攻击的详细描述，请参阅[xref:references.adoc#I-D.ietf-oauth-security-topics[I-D.ietf-oauth-security-topics]]的第4.4节。
 
-There are different ways this issuer identifier can be transported to the client:
+=== 通过发行者标识进行混淆防御
 
-* The issuer information can be transported, for example, via an optional response parameter iss (see Section 4.1.2).
+此防御要求授权服务器在授权响应中向客户端发送其发行者标识符。在收到授权响应时，客户端必须将收到的发行者标识符与存储的发行者标识符进行比较。如果不匹配，客户端必须终止交互。
 
-* When OpenID Connect is used and an ID Token is returned in the authorization response, the client can evaluate the iss claim in the ID Token.
+发行者标识符可以通过不同的方式传输给客户端：
 
-In both cases, the iss value MUST be evaluated according to [RFC9207].
+* 例如，可以通过可选的响应参数iss（见第4.1.2节）传输发行者信息。
 
-While this defense may require using an additional parameter to transport the issuer information, it is a robust and relatively simple defense against mix-up.
+* 当使用OpenID Connect并且在授权响应中返回ID Token时，客户端可以评估ID Token中的iss声明。
 
-=== Mix-Up Defense via Distinct Redirect URIs
+在这两种情况下，都必须根据[{RFC9207}]评估iss值。
 
-For this defense, clients MUST use a distinct redirect URI for each issuer they interact with.
+虽然此防御可能需要使用额外的参数来传输发行者信息，但它是针对混淆的一种强大且相对简单的防御方法。
 
-Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirect URI for the issuer to the URI where the authorization response was received on.
-If there is a mismatch, the client MUST abort the flow.
+=== 通过不同的重定向URI进行混淆防御
 
-While this defense builds upon existing OAuth functionality, it cannot be used in scenarios where clients only register once for the use of many different issuers (as in some open banking schemes) and due to the tight integration with the client registration, it is harder to deploy automatically.
+对于此防御，客户端必须为与其交互的每个发行者使用不同的重定向URI。
 
-Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the "honest" AS using the redirect URI that the client assigned to the attacker's AS.
-The attacker could then run the attack as described above, replacing the client ID with the client ID of his newly created client.
+客户端必须通过比较发行者的不同重定向URI与接收授权响应时的URI，来检查授权响应是否来自正确的发行者。如果不匹配，客户端必须终止流程。
 
-This defense SHOULD therefore only be used if other options are not available.
+虽然此防御基于现有的OAuth功能，但在客户端只为许多不同的发行者注册一次（如在某些开放银行方案中）的场景中无法使用，并且由于与客户端注册的紧密集成，它更难以自动部署。
+
+此外，攻击者可能会通过使用客户端分配给攻击者AS的重定向URI在“诚实”的AS上注册新客户端来规避此防御提供的保护。然后，攻击者可以如上所述运行攻击，用其新创建的客户端的客户端ID替换客户端ID。
+
+因此，只有在没有其他选择的情况下才应使用此防御。
 

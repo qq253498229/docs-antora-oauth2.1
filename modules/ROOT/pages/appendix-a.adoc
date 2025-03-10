@@ -1,11 +1,10 @@
-= Appendix A. Augmented Backus-Naur Form (ABNF) Syntax
+= 附录A. 增强型巴科斯范式（ABNF）语法
 
-This section provides Augmented Backus-Naur Form (ABNF) syntax descriptions for the elements defined in this specification using the notation of [RFC5234].
-The ABNF below is defined in terms of Unicode code points [W3C.REC-xml-20081126]; these characters are typically encoded in UTF-8. Elements are presented in the order first defined.
+本节使用[{RFC5234}]中的符号为本规范中定义的元素提供增强型巴科斯范式（ABNF）语法描述。以下ABNF根据Unicode代码点[xref:references.adoc#W3C.REC-xml-20081126[W3C.REC-xml-20081126]]进行定义；这些字符通常采用UTF-8编码。元素按首次定义的顺序呈现。
 
-Some of the definitions that follow use the "URI-reference" definition from [RFC3986].
+以下部分定义中使用了来自[{RFC3986}]的“URI引用”定义。
 
-Some of the definitions that follow use these common definitions:
+以下部分定义中使用了以下常用定义：
 
 ----
 VSCHAR     = %x20-7E
@@ -13,25 +12,25 @@ NQCHAR     = %x21 / %x23-5B / %x5D-7E
 NQSCHAR    = %x20-21 / %x23-5B / %x5D-7E
 ----
 
-== A.1. "client_id" Syntax
+== A.1. "client_id" 语法
 
-The client_id element is defined in Section 2.4.1:
+client_id 元素定义在章节 2.4.1:
 
 ----
 client-id     = *VSCHAR
 ----
 
-== A.2. "client_secret" Syntax
+== A.2. "client_secret" 语法
 
-The client_secret element is defined in Section 2.4.1:
+client_secret 元素定义在章节 2.4.1:
 
 ----
 client-secret = *VSCHAR
 ----
 
-== A.3. "response_type" Syntax
+== A.3. "response_type" 语法
 
-The response_type element is defined in Section 4.1.1 and Section 6.4:
+response_type 元素定义在章节 4.1.1 和章节 6.4:
 
 ----
 response-type = response-name *( SP response-name )
@@ -39,58 +38,62 @@ response-name = 1*response-char
 response-char = "_" / DIGIT / ALPHA
 ----
 
-== A.4. "scope" Syntax
+[#_a_4_scope_syntax]
+== A.4. "scope" 语法
 
-The scope element is defined in Section 1.4.1:
+scope 元素定义在章节 1.4.1:
 
 ----
  scope       = scope-token *( SP scope-token )
  scope-token = 1*NQCHAR
 ----
 
-== A.5. "state" Syntax
+== A.5. "state" 语法
 
-The state element is defined in Section 4.1.1, Section 4.1.2, and Section 4.1.2.1:
+state 元素定义在章节 4.1.1, 章节 4.1.2, 和章节 4.1.2.1:
 
 ----
  state      = 1*VSCHAR
 ----
 
-== A.6. "redirect_uri" Syntax
+== A.6. "redirect_uri" 语法
 
-The redirect_uri element is defined in Section 4.1.1, and Section 4.1.3:
+redirect_uri 元素定义在章节 4.1.1, 和章节 4.1.3:
 
 ----
  redirect-uri      = URI-reference
 ----
 
-== A.7. "error" Syntax
+[#_a_7_error_syntax]
+== A.7. "error" 语法
 
-The error element is defined in Sections Section 4.1.2.1, Section 3.2.4, 7.2, and 8.5:
+error 元素定义在章节 4.1.2.1, 章节 3.2.4, 7.2, 和 8.5:
 
 ----
  error             = 1*NQSCHAR
 ----
 
-== A.8. "error_description" Syntax
+[#_a_8_error_description_syntax]
+== A.8. "error_description" 语法
 
-The error_description element is defined in Sections Section 4.1.2.1, Section 3.2.4, and Section 5.3:
+error_description 元素定义在章节 4.1.2.1, 章节 3.2.4, 和章节 5.3:
 
 ----
  error-description = 1*NQSCHAR
 ----
 
-== A.9. "error_uri" Syntax
+[#_a_9_error_uri_syntax]
+== A.9. "error_uri" 语法
 
-The error_uri element is defined in Sections Section 4.1.2.1, Section 3.2.4, and 7.2:
+error_uri 元素定义在章节 4.1.2.1, 章节 3.2.4, 和 7.2:
 
 ----
  error-uri         = URI-reference
 ----
 
-== A.10. "grant_type" Syntax
+== A.10. "grant_type" 语法
 
-The grant_type element is defined in Section Section 3.2.2:
+The grant_type 元素定义在章节 3.2.2:
 
 ----
  grant-type = grant-name / URI-reference
@@ -98,25 +101,25 @@ The grant_type element is defined in Section Section 3.2.2:
  name-char  = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
-== A.11. "code" Syntax
+== A.11. "code" 语法
 
-The code element is defined in Section 4.1.3:
+code 元素定义在章节 4.1.3:
 
 ----
  code       = 1*VSCHAR
 ----
 
-== A.12. "access_token" Syntax
+== A.12. "access_token" 语法
 
-The access_token element is defined in Section 3.2.3:
+access_token 元素定义在章节 3.2.3:
 
 ----
  access-token = 1*VSCHAR
 ----
 
-== A.13. "token_type" Syntax
+== A.13. "token_type" 语法
 
-The token_type element is defined in Section 3.2.3, and Section 6.1:
+token_type 元素定义在章节 3.2.3, 和章节 6.1:
 
 ----
  token-type = type-name / URI-reference
@@ -124,34 +127,34 @@ The token_type element is defined in Section 3.2.3, and Section 6.1:
  name-char  = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
-== A.14. "expires_in" Syntax
+== A.14. "expires_in" 语法
 
-The expires_in element is defined in Section 3.2.3:
+expires_in 元素定义在章节 3.2.3:
 
 ----
  expires-in = 1*DIGIT
 ----
 
-== A.15. "refresh_token" Syntax
+== A.15. "refresh_token" 语法
 
-The refresh_token element is defined in Section 3.2.3 and Section 4.3:
+refresh_token 元素定义在章节 3.2.3 和章节 4.3:
 
 ----
  refresh-token = 1*VSCHAR
 ----
 
-== A.16. Endpoint Parameter Syntax
+== A.16. 端点参数语法
 
-The syntax for new endpoint parameters is defined in Section 6.2:
+新端点参数的语法定义在章节 6.2:
 
 ----
  param-name = 1*name-char
  name-char  = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
-== A.17. "code_verifier" Syntax
+== A.17. "code_verifier" 语法
 
-ABNF for code_verifier is as follows.
+code_verifier的ABNF如下。
 
 ----
 code-verifier = 43*128unreserved
@@ -160,9 +163,9 @@ ALPHA = %x41-5A / %x61-7A
 DIGIT = %x30-39
 ----
 
-== A.18. "code_challenge" Syntax
+== A.18. "code_challenge" 语法
 
-ABNF for code_challenge is as follows.
+code_challenge的ABNF如下。
 
 ----
 code-challenge = 43*128unreserved

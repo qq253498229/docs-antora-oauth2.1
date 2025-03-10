@@ -1,6 +1,5 @@
-= Browser-Based Apps
+= 基于浏览器的应用程序
 
-Browser-based apps are clients that run in a web browser, typically written in JavaScript, also known as "single-page apps". These types of apps have particular security considerations similar to native apps.
+基于浏览器的应用程序是在Web浏览器中运行的客户端，通常使用JavaScript编写，也称为“单页应用程序”。这类应用程序具有与本地应用程序类似的安全考虑。
 
-TODO: Bring in the normative text of the browser-based apps BCP when it is finalized.
-
+TODO：在基于浏览器的应用程序最佳当前实践（BCP）最终确定后，将其规范性文本纳入其中。

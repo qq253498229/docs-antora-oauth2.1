@@ -1,113 +1,113 @@
-= Appendix F. Document History
+= 附录F. 文档历史记录
 
-pass:[[[ To be removed from the final specification ]]]
+pass:[[[ 将从最终规范中删除 ]]]
 
 -12
 
-* Updated language around client registration to better reflect alternative registration methods such as those in use by OpenID Federation and open ecosystems
-* Added DPoP and Step-Up Auth to appendix of extensions
-* Updated reference for case insensitivity of auth scheme to HTTP instead of ABNF
-* Corrected an instance of "relying party" vs "client"
-* Moved client_id requirement to the individual grant types
-* Consolidated the descriptions of serialization methods to the appendix
+* 更新了有关客户端注册的表述，以更好地反映其他注册方法，例如OpenID联合会和开放生态系统中使用的方法
+* 在扩展附录中添加了DPoP和逐步升级认证
+* 将认证方案大小写不敏感的引用从ABNF更新为HTTP
+* 更正了“依赖方”与“客户端”的一个实例
+* 将client_id要求移至各个授权类型中
+* 将序列化方法的描述整合到附录中
 
 -11
 
-* Explicitly mention that Bearer is case insensitive
-* Recommend against defining custom scopes that conflict with known scopes
-* Change client credentials to be required to be supported in the request body to avoid HTTP Basic authentication encoding interop issues
+* 明确说明 Bearer 是不区分大小写的
+* 建议不要定义与已知范围冲突的自定义范围
+* 将客户端凭据更改为必须在请求正文中受支持，以避免 HTTP Basic 身份验证编码互操作性问题
 
 -10
 
-* Clarify that the client id is an opaque string
-* Extensions may define additional error codes on a resource request
-* Improved formatting for error field definitions
-* Moved and expanded "scope" definition to introduction section
-* Split access token section into structure and request
-* Renamed b64token to token68 for consistency with RFC7235
-* Restored content from old appendix B about application/x-www-form-urlencoded
-* Clarified that clients must not parse access tokens
-* Expanded text around when redirect_uri parameter is required in the authorization request
-* Changed "permissions" to "privileges" in refresh token section for consistency
-* Consolidated authorization code flow security considerations
-* Clarified authorization code reuse - an authorization code can only obtain an access token once
+* 澄清客户端ID是一个不透明的字符串
+* 扩展可以在资源请求上定义额外的错误代码
+* 改进错误字段定义的格式
+* 将“范围”定义移至引言部分并进行扩展
+* 将访问令牌部分拆分为结构和请求
+* 为与 [{RFC7235}] 保持一致，将b64token重命名为token68
+* 从旧的附录B中恢复了关于application/x-www-form-urlencoded的内容
+* 澄清客户端不得解析访问令牌
+* 扩展了授权请求中何时需要redirect_uri参数的文本
+* 为保持一致，在刷新令牌部分将“权限”更改为“特权”
+* 整合授权代码流的安全性考虑
+* 澄清授权代码重用-授权代码只能获取一次访问令牌
 
 -09
 
-* AS MUST NOT support CORS requests at authorization endpoint
-* more detail on asymmetric client authentication
-* sync CSRF description from security BCP
-* update and move sender-constrained access tokens section
-* sync client impersonating resource owner with security BCP
-* add reference to authorization request from redirect URI registration section
-* sync refresh rotation section from security BCP
-* sync redirect URI matching text from security BCP
-* updated references to RAR (RFC9396)
-* clarifications on URIs
-* removed redirect_uri from the token request
-* expanded security considerations around code_verifier
-* revised introduction section
+* 授权端点上的AS绝不应支持CORS请求
+* 有关非对称客户端身份验证的更多详细信息
+* 从安全最佳当前实践（BCP）同步CSRF描述
+* 更新并移动发送方约束访问令牌部分
+* 将客户端冒充资源所有者与安全最佳当前实践（BCP）同步
+* 在从重定向URI注册部分中添加对授权请求的引用
+* 从安全最佳当前实践（BCP）同步刷新轮换部分
+* 从安全最佳当前实践（BCP）同步重定向URI匹配文本
+* 更新了RAR（{RFC9396}）的引用
+* 对URI进行澄清
+* 从令牌请求中移除了redirect_uri
+* 扩展了围绕code_verifier的安全考虑
+* 修订了引言部分
 
 -08
 
-* Updated acknowledgments
-* Swap "by a trusted party" with "by an outside party" in client ID definition
-* Replaced "verify the identity of the resource owner" with "authenticate"
-* Clarified refresh token rotation to match RFC6819
-* Added appendix to hold application/x-www-form-urlencoded examples
-* Fixed references to entries in appendix
-* Incorporated new "Phishing via AS" section from Security BCP
-* Rephrase description of the motivation for client authentication
-* Moved "scope" parameter in token request into specific grant types to match OAuth 2.0
-* Updated Clickjacking and Open Redirection description from the latest version of the Security BCP
-* Moved normative requirements out of authorization code security considerations section
-* Security considerations clarifications, and removed a duplicate section
+* 更新致谢
+* 在客户端ID定义中，将“由受信任方”替换为“由外部方”
+* 将“验证资源所有者的身份”替换为“认证”
+* 明确了刷新令牌轮换以符合 [{RFC6819}]
+* 增加了附录，以包含application/x-www-form-urlencoded示例
+* 修正了附录中条目的引用
+* 纳入了安全最佳当前实践（BCP）中的新部分“通过授权服务器进行网络钓鱼”
+* 重新表述了客户端身份验证动机的描述
+* 将令牌请求中的“scope”参数移动到特定授权类型中，以符合OAuth 2.0
+* 根据安全最佳当前实践的最新版本，更新了点击劫持和开放重定向的描述
+* 将规范性要求从授权码安全注意事项部分中移出
+* 对安全注意事项进行了澄清，并删除了重复的部分
 
 -07
 
-* Removed "third party" from abstract
-* Added MFA and passwordless as additional motiviations in introduction
-* Mention PAR as one way redirect URI registration can happen
-* Added a reference to requiring CORS headers on the token endpoint
-* Updated reference to OMAP extension
-* Fixed numbering in sequence diagram
+* 从摘要中删除了“第三方”
+* 在引言中添加了MFA和无密码作为其他动机
+* 提到PAR是重定向URI注册的一种方式
+* 添加了关于在令牌端点需要CORS头的引用
+* 更新了OMAP扩展的引用
+* 修正了序列图中的编号
 
 -06
 
-* Removed "credentialed client" term
-* Simplified definition of "confidential" and "public" clients
-* Incorporated the iss response parameter referencing RFC9207
-* Added section on access token validation by the RS
-* Removed requirement for authorization servers to support all 3 redirect methods for native apps
-* Fixes for some references
-* Updates HTTP references to RFC 9110
-* Clarifies "authorization grant" term
-* Clarifies client credential grant usage
-* Clean up authorization code diagram
-* Updated reference for application/x-www-form-urlencoded and removed outdated note about it not being in the IANA registry
+* 删除了“凭据客户端”术语
+* 简化了“机密”和“公开”客户端的定义
+* 加入了引用 [{RFC9207}] 的iss响应参数
+* 增加了资源服务器（RS）访问令牌验证的部分
+* 删除了授权服务器需要支持原生应用所有3种重定向方法的要求
+* 修正了一些引用
+* 将HTTP引用更新为 [{RFC9110}]
+* 阐明了“授权授予”术语
+* 阐明了客户端凭据授予的使用
+* 清理了授权码图
+* 更新了application/x-www-form-urlencoded的引用，并删除了其未在IANA注册库中注册的过时说明
 
 -05
 
-* Added a section about the removal of the implicit flow
-* Moved many normative requirements from security considerations into the appropriate inline sections
-* Reorganized and consolidated TLS language
-* Require TLS on redirect URIs except for localhost/custom URL scheme
-* Updated refresh token guidance to match security BCP
+* 添加了有关删除隐式流的部分
+* 将许多规范性要求从安全注意事项中移至相应的内联部分
+* 重新组织和整合了有关TLS的表述
+* 要求对重定向URI使用TLS（localhost/自定义URL方案除外）
+* 更新了刷新令牌指南，以符合安全最佳当前实践 (BCP)
 
 -04
 
-* Added explicit mention of not sending access tokens in URI query strings
-* Clarifications on definition of client types
-* Consolidated text around loopback vs localhost
-* Editorial clarifications throughout the document
+* 明确提及不在URI查询字符串中发送访问令牌
+* 澄清客户端类型的定义
+* 整合了有关回环地址与本地主机的文本
+* 对整个文档进行了编辑澄清
 
 -03
 
-* refactoring to collect all the grant types under the same top-level header in section 4
-* Better split normative and security consideration text into the appropriate places, both moving text that was really security considerations out of the main part of the document, as well as pulling normative requirements from the security considerations sections into the appropriate part of the main document
-* Incorporated many of the published errata on RFC6749
-* Updated references to various RFCs
-* Editorial clarifications throughout the document
+* 在第4节中，将所有授权类型整合到同一顶级标题下
+* 更好地将规范性和安全性考虑文本拆分到适当的位置，既将真正的安全性考虑文本移出文档的主要部分，也将安全性考虑部分中的规范性要求提取到文档主要部分的适当位置
+* 整合了 [{RFC6749}] 的许多已发布勘误表
+* 更新了对各种RFC的引用
+* 对整个文档进行了编辑澄清
 
 -02
 
@@ -115,5 +115,5 @@ pass:[[[ To be removed from the final specification ]]]
 
 -00
 
-* initial revision
+* 初次修订
 

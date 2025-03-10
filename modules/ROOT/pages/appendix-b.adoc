@@ -1,19 +1,18 @@
-= Appendix B. Use of application/x-www-form-urlencoded Media Type
+= 附录B. 使用application/x-www-form-urlencoded媒体类型
 
-At the time of publication of [RFC6749], the application/x-www-form-urlencoded media type was defined in Section 17.13.4 of [W3C.REC-html401-19991224] but not registered in the IANA MIME Media Types registry (http://www.iana.org/assignments/media-types).
-Furthermore, that definition is incomplete, as it does not consider non-US-ASCII characters.
+在[{RFC6749}]发布时，application/x-www-form-urlencoded媒体类型已在[xref:references.adoc#W3C.REC-html401-19991224[W3C.REC-html401-19991224]]的第17.13.4节中定义，但尚未在IANA MIME媒体类型注册表（http://www.iana.org/assignments/media-types）中注册。此外，该定义不完整，因为它没有考虑非US-ASCII字符。
 
-To address this shortcoming when generating contents using this media type, names and values MUST be encoded using the UTF-8 character encoding scheme [RFC3629] first; the resulting octet sequence then needs to be further encoded using the escaping rules defined in [W3C.REC-html401-19991224].
+在使用此媒体类型生成内容时，为解决这一缺陷，名称和值必须首先使用UTF-8字符编码方案[{RFC3629}]进行编码；然后，所得八位字节序列需要使用[xref:references.adoc#W3C.REC-html401-19991224[W3C.REC-html401-19991224]]中定义的转义规则进行进一步编码。
 
-When parsing data from a content using this media type, the names and values resulting from reversing the name/value encoding consequently need to be treated as octet sequences, to be decoded using the UTF-8 character encoding scheme.
+在从使用此媒体类型的内容解析数据时，通过对名称/值编码进行反向处理而得到的名称和值需要被视为八位字节序列，并使用UTF-8字符编码方案进行解码。
 
-For example, the value consisting of the six Unicode code points (1) U+0020 (SPACE), (2) U+0025 (PERCENT SIGN), (3) U+0026 (AMPERSAND), (4) U+002B (PLUS SIGN), (5) U+00A3 (POUND SIGN), and (6) U+20AC (EURO SIGN) would be encoded into the octet sequence below (using hexadecimal notation):
+例如，由六个Unicode代码点组成的值（1）U+0020（空格），（2）U+0025（百分号），（3）U+0026（和号），（4）U+002B（加号），（5）U+00A3（英镑符号），和（6）U+20AC（欧元符号）将被编码为以下八位字节序列（使用十六进制表示）：
 
 ----
 20 25 26 2B C2 A3 E2 82 AC
 ----
 
-and then represented in the content as:
+然后在内容中表示为：
 
 ----
 +%25%26%2B%C2%A3%E2%82%AC
