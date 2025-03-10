@@ -11,13 +11,14 @@
 
 并非每种授权许可类型都使用这两个端点。扩展许可类型可以根据需要定义其他端点。
 
+[[authorization-endpoint]]
 == 授权端点
 
 授权端点用于与资源所有者交互并获得授权许可。授权服务器必须先对资源所有者进行身份验证。授权服务器对资源所有者进行身份验证的方式（例如，用户名和密码登录、通行密钥、联合登录，或使用已建立的会话）不在本规范的范围内。
 
 客户端获取授权端点URL的方式不在本规范的范围内，但该URL通常在服务文档或授权服务器的元数据文档[{RFC8414}]中提供。
 
-授权端点URL不得包含片段组件，并且可包含查询字符串组件（xref:appendix-c.adoc#c-1[附录C.1]），在添加其他查询参数时必须保留该组件。
+授权端点URL不得包含片段组件，并且可包含查询字符串组件（xref:appendix-c.adoc#query-string-serialization[附录C.1]），在添加其他查询参数时必须保留该组件。
 
 授权服务器必须支持在授权端点使用[{RFC9110}]第9.3.1节的HTTP GET方法，并且也可以支持POST方法（[{RFC9110}]第9.3.3节）。
 
@@ -29,13 +30,14 @@
 
 授权端点不得支持跨源资源共享[xref:references.adoc#WHATWG.CORS[WHATWG.CORS]]，因为客户端不直接访问此端点，而是将用户代理重定向到该端点。
 
+[[token-endpoint]]
 == 令牌端点
 
 客户端使用令牌端点通过如第4节和第4.3节所述的授权来获取访问令牌。
 
 本规范不涉及客户端获取令牌端点URL的方式，但URL通常会在服务文档中提供，并在客户端开发期间进行配置，或者在授权服务器的元数据文档[{RFC8414}]中提供，并在运行时通过程序获取。
 
-令牌端点URL必须不包含片段组件，并且可以包含查询字符串组件（见 xref:appendix-c.adoc#c-1[附录C.1]）。
+令牌端点URL必须不包含片段组件，并且可以包含查询字符串组件（见 xref:appendix-c.adoc#query-string-serialization[附录C.1]）。
 
 客户端在向令牌端点发出请求时必须使用HTTP POST方法。
 
@@ -45,6 +47,7 @@
 
 希望支持基于浏览器的应用程序（仅在客户端JavaScript中运行且无法访问支持的后端服务器的应用程序）的授权服务器需要确保令牌端点支持必要的CORS[xref:references.adoc#WHATWG.CORS[WHATWG.CORS]]头，以便应用程序能够看到响应。如果授权服务器向应用程序提供其他端点，如元数据URL、动态客户端注册、吊销、内省、发现或用户信息端点，这些端点也可以由基于浏览器的应用程序访问，并且也需要定义CORS头以允许访问。有关详细信息，请参阅[xref:references.adoc#I-D.ietf-oauth-browser-based-apps[I-D.ietf-oauth-browser-based-apps]]。
 
+[[client-authentication-2]]
 === 客户端认证
 
 机密客户端在向令牌端点发出请求时，必须按照第2.4节所述对授权服务器进行认证。
@@ -55,9 +58,10 @@
 * 通过禁用客户端或更改其凭据来从受损客户端中恢复，从而防止攻击者滥用被盗的刷新令牌。更改一组客户端凭据的速度明显快于吊销一组完整的刷新令牌。
 * 实施身份验证管理最佳实践，这要求定期轮换凭据。轮换一组完整的刷新令牌可能具有挑战性，而轮换一组客户端凭据则容易得多。
 
+[[token-request]]
 === 令牌请求
 
-客户端通过使用 xref:appendix-c.adoc#c-2[附录C.2]中的表单编码序列化格式，并在HTTP请求内容中使用UTF-8字符编码，发送以下参数向令牌端点发出请求：
+客户端通过使用 xref:appendix-c.adoc#form-encoded-serialization[附录C.2]中的表单编码序列化格式，并在HTTP请求内容中使用UTF-8字符编码，发送以下参数向令牌端点发出请求：
 
 *“grant_type”*::
 必填项。客户端在特定令牌请求中使用的授权类型标识符。本规范定义了authorization_code、refresh_token和client_credentials这三个值。授权类型决定了令牌请求所需或支持的其他参数。这些授权类型的详细信息如下所述。
@@ -89,13 +93,14 @@ grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA
 
 此外，还适用并指定了与各自授权类型相关的特定处理规则。
 
+[[token-response]]
 === Token 响应
 
 如果访问令牌请求有效且已授权，授权服务器将颁发一个访问令牌和一个可选的刷新令牌。
 
 如果请求客户端身份验证失败或无效，授权服务器将按照第 3.2.4 节所述返回错误响应。
 
-授权服务器通过根据 xref:appendix-c.adoc#c-3[附录 C.3] 创建一个 HTTP 响应来颁发访问令牌和一个可选的刷新令牌，使用 [{RFC8259}] 中定义的 application/json 媒体类型，并包含以下参数和一个 HTTP 200（OK）状态码：
+授权服务器通过根据 xref:appendix-c.adoc#json-serialization[附录 C.3] 创建一个 HTTP 响应来颁发访问令牌和一个可选的刷新令牌，使用 [{RFC8259}] 中定义的 application/json 媒体类型，并包含以下参数和一个 HTTP 200（OK）状态码：
 
 *"access_token"*::
 必填。授权服务器颁发的访问令牌。
@@ -116,7 +121,7 @@ grant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA
 
 如果颁发了刷新令牌，则这些刷新令牌必须与资源所有者同意的范围和资源服务器绑定。这是为了防止合法客户端的权限提升，并减少刷新令牌泄露的影响。
 
-参数被序列化为 xref:appendix-c.adoc#c-3[附录 C.3] 中所述的 JavaScript 对象表示法 (JSON) 结构。
+参数被序列化为 xref:appendix-c.adoc#json-serialization[附录 C.3] 中所述的 JavaScript 对象表示法 (JSON) 结构。
 
 授权服务器必须在包含令牌、凭据或其他敏感信息的任何响应中包含 HTTP Cache-Control 响应头字段（见 [{RFC9111}] 的第 5.2 节），其值设置为 no-store。
 
@@ -140,6 +145,7 @@ Cache-Control: no-store
 
 客户端必须忽略响应中未识别的值名称。从授权服务器接收到的令牌和其他值的大小未定义。客户端应避免对值的大小做出假设。授权服务器应该记录其发出的任何值的大小。
 
+[[error-response]]
 === 错误响应
 
 授权服务器以 HTTP 400（Bad Request）状态码（除非另有规定）进行响应，并在响应中包含以下参数：
@@ -173,7 +179,7 @@ error参数的值必须不包含 %x20-21 / %x23-5B / %x5D-7E 集合之外的字�
 *"error_uri"*:::
 可选。一个URI，用于标识包含有关错误信息的可读网页，以便为客户端开发人员提供有关错误的附加信息。error_uri参数的值必须符合URI引用语法，因此必须不包含%x21 / %x23-5B / %x5D-7E集合之外的字符。
 
-这些参数使用 xref:appendix-c.adoc#c-3[附录C.3] 中定义的application/json媒体类型包含在HTTP响应的内容中。
+这些参数使用 xref:appendix-c.adoc#json-serialization[附录C.3] 中定义的application/json媒体类型包含在HTTP响应的内容中。
 
 例如：
 

@@ -2,12 +2,14 @@
 
 客户端通过向资源服务器呈现访问令牌来访问受保护资源。资源服务器必须验证访问令牌，并确保其未过期且其范围涵盖所请求的资源。资源服务器用于验证访问令牌的方法超出了本规范的范围，但通常涉及资源服务器和授权服务器之间的交互或协调。例如，当资源服务器和授权服务器位于同一位置或属于同一系统时，它们可能共享数据库或其他存储；当这两个组件独立运行时，它们可以使用令牌内省[{RFC7662}]或结构化的访问令牌格式（如JWT [{RFC9068}]）。
 
+[[bearer-token-requests]]
 == 承载令牌请求
 
 本节定义了向资源服务器发送资源请求中承载令牌的两种方法。客户端必须使用下面定义的两种方法之一，并且每次请求中传输令牌时不得使用超过一种方法。
 
 特别是，客户端不得在URI查询参数中发送访问令牌，并且资源服务器必须忽略URI查询参数中的访问令牌。
 
+[[authorization-request-heade]]
 === 授权请求头字段
 
 在通过HTTP/1.1[{RFC7235}]定义的授权请求头字段中发送访问令牌时，客户端使用Bearer方案来传输访问令牌。
@@ -37,6 +39,7 @@ credentials = "bearer" 1*SP token68
 * Authorization: BEARER mF_9.B5f-4.1JqM
 * Authorization: bEaReR mF_9.B5f-4.1JqM
 
+[[form-encoded-content-parame]]
 === Form-Encoded 内容参数
 
 在HTTP请求内容中发送访问令牌时，客户端使用access_token参数将访问令牌添加到请求内容中。除非满足以下所有条件，否则客户端不得使用此方法：
@@ -67,6 +70,7 @@ access_token=mF_9.B5f-4.1JqM
 
 除参与客户端无法访问Authorization请求头部字段的应用程序上下文之外，不应使用application/x-www-form-urlencoded方法。资源服务器可以选择支持此方法。
 
+[[access-token-validation]]
 == 访问令牌验证
 
 在收到访问令牌后，资源服务器必须检查访问令牌是否尚未过期、是否已授权访问所请求的资源、是否已使用适当的范围颁发，以及是否满足资源服务器访问受保护资源的其他策略要求。
@@ -79,10 +83,12 @@ access_token=mF_9.B5f-4.1JqM
 
 有关创建和验证访问令牌的其他考虑，请参阅第7.1节。
 
+[[error-response-3]]
 == 错误响应
 
 如果资源访问请求失败，资源服务器应该向客户端通知错误。错误响应的详细信息由特定的令牌类型确定，如第5.3.2节中对Bearer令牌的描述。
 
+[[the-www-authenticate-respon]]
 === WWW-Authenticate 响应头部字段
 
 如果受保护资源请求未包含身份验证凭据或未包含能够访问受保护资源的访问令牌，则资源服务器必须包含 HTTP WWW-Authenticate 响应头部字段；它也可以在其他条件下包含此字段。WWW-Authenticate 头部字段使用 HTTP/1.1 [{RFC7235}] 中定义的框架。
@@ -113,8 +119,9 @@ scope="urn:example:channel=HBO&urn:example:rating=G,PG-13"
 
 error、error_description和error_uri属性不得出现超过一次。
 
-scope属性的值（指定于 xref:appendix-a.adoc#_a_4_scope_syntax[附录A.4]）必须不包括用于表示scope值的字符集%x21 / %x23-5B / %x5D-7E之外的字符，以及用于scope值之间分隔符的%x20。error和error_description属性的值（分别指定于 xref:appendix-a.adoc#_a_7_error_syntax[附录A.7]和 xref:appendix-a.adoc#_a_8_error_description_syntax[附录A.8]）必须不包括字符集%x20-21 / %x23-5B / %x5D-7E之外的字符。error_uri属性的值（指定于 xref:appendix-a.adoc#_a_9_error_uri_syntax[附录A.9]）必须符合URI引用语法，因此必须不包括字符集%x21 / %x23-5B / %x5D-7E之外的字符。
+scope属性的值（指定于 xref:appendix-a.adoc#scope-syntax[附录A.4]）必须不包括用于表示scope值的字符集%x21 / %x23-5B / %x5D-7E之外的字符，以及用于scope值之间分隔符的%x20。error和error_description属性的值（分别指定于 xref:appendix-a.adoc#error-syntax[附录A.7]和 xref:appendix-a.adoc#error_description-syntax[附录A.8]）必须不包括字符集%x20-21 / %x23-5B / %x5D-7E之外的字符。error_uri属性的值（指定于 xref:appendix-a.adoc#error_uri-syntax[附录A.9]）必须符合URI引用语法，因此必须不包括字符集%x21 / %x23-5B / %x5D-7E之外的字符。
 
+[[error-codes]]
 === 错误代码
 
 当请求失败时，资源服务器使用适当的HTTP状态码（通常是400、401、403或405）进行响应，并在响应中包含以下错误代码之一：

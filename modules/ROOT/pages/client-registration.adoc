@@ -58,7 +58,7 @@ Web应用程序是在Web服务器上运行的客户端。资源所有者通过�
 
 授权服务器将用户代理重定向到客户端在客户端注册过程中先前与授权服务器建立的重定向端点之一。
 
-重定向URI必须是按照[{RFC3986}]第4.3节定义的绝对URI。重定向URI可以包含一个查询字符串组件（xref:appendix-c.adoc#c-1[附录C.1]），在添加其他查询参数时，必须保留该组件。重定向URI不得包含片段组件。
+重定向URI必须是按照[{RFC3986}]第4.3节定义的绝对URI。重定向URI可以包含一个查询字符串组件（xref:appendix-c.adoc#query-string-serialization[附录C.1]），在添加其他查询参数时，必须保留该组件。重定向URI不得包含片段组件。
 
 [[registration-requirements]]
 === 注册要求

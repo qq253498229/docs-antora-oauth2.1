@@ -2,17 +2,17 @@
 
 本规范中的各种消息使用下面描述的方法之一进行序列化。本节描述了这些序列化方法的语法；其他部分描述了它们何时可以以及必须使用。请注意，并非所有方法都可以用于所有消息。
 
-[[c-1]]
+[[query-string-serialization]]
 == C.1. 查询字符串序列化
 
 为了使用查询字符串序列化对参数进行序列化，客户端通过使用[xref:references.adoc#WHATWG.URL[WHATWG.URL]]中定义的application/x-www-form-urlencoded格式，将参数和值添加到URL的查询组件中来构造字符串。查询字符串序列化通常用于HTTP GET请求。
 
-[[c-2]]
+[[form-encoded-serialization]]
 == C.2. 表单编码序列化
 
 参数及其值通过使用 xref:appendix-b.adoc[附录B] 中定义的application/x-www-form-urlencoded格式，将参数名称和值添加到HTTP请求的实体主体中进行表单序列化。表单序列化通常用于HTTP POST请求。
 
-[[c-3]]
+[[json-serialization]]
 == C.3. JSON序列化
 
 通过将每个参数添加到最高结构级别，将参数序列化为JSON [{RFC8259}]对象结构。参数名称和字符串值表示为JSON字符串。数值表示为JSON数字。布尔值表示为JSON布尔值。除非另有规定，否则省略的参数和没有值的参数应从对象中省略，而不是用JSON空值表示。参数的值可以是JSON对象或JSON数组。参数的顺序不重要，可以变化。

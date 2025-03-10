@@ -12,6 +12,7 @@ NQCHAR     = %x21 / %x23-5B / %x5D-7E
 NQSCHAR    = %x20-21 / %x23-5B / %x5D-7E
 ----
 
+[[client_id-syntax]]
 == A.1. "client_id" 语法
 
 client_id 元素定义在章节 2.4.1:
@@ -20,6 +21,7 @@ client_id 元素定义在章节 2.4.1:
 client-id     = *VSCHAR
 ----
 
+[[client_secret-syntax]]
 == A.2. "client_secret" 语法
 
 client_secret 元素定义在章节 2.4.1:
@@ -28,6 +30,7 @@ client_secret 元素定义在章节 2.4.1:
 client-secret = *VSCHAR
 ----
 
+[[response_type-syntax]]
 == A.3. "response_type" 语法
 
 response_type 元素定义在章节 4.1.1 和章节 6.4:
@@ -38,7 +41,7 @@ response-name = 1*response-char
 response-char = "_" / DIGIT / ALPHA
 ----
 
-[#_a_4_scope_syntax]
+[#scope-syntax]
 == A.4. "scope" 语法
 
 scope 元素定义在章节 1.4.1:
@@ -48,6 +51,7 @@ scope 元素定义在章节 1.4.1:
  scope-token = 1*NQCHAR
 ----
 
+[[state-syntax]]
 == A.5. "state" 语法
 
 state 元素定义在章节 4.1.1, 章节 4.1.2, 和章节 4.1.2.1:
@@ -56,6 +60,7 @@ state 元素定义在章节 4.1.1, 章节 4.1.2, 和章节 4.1.2.1:
  state      = 1*VSCHAR
 ----
 
+[[redirect_uri-syntax]]
 == A.6. "redirect_uri" 语法
 
 redirect_uri 元素定义在章节 4.1.1, 和章节 4.1.3:
@@ -64,7 +69,7 @@ redirect_uri 元素定义在章节 4.1.1, 和章节 4.1.3:
  redirect-uri      = URI-reference
 ----
 
-[#_a_7_error_syntax]
+[#error-syntax]
 == A.7. "error" 语法
 
 error 元素定义在章节 4.1.2.1, 章节 3.2.4, 7.2, 和 8.5:
@@ -73,7 +78,7 @@ error 元素定义在章节 4.1.2.1, 章节 3.2.4, 7.2, 和 8.5:
  error             = 1*NQSCHAR
 ----
 
-[#_a_8_error_description_syntax]
+[#error_description-syntax]
 == A.8. "error_description" 语法
 
 error_description 元素定义在章节 4.1.2.1, 章节 3.2.4, 和章节 5.3:
@@ -82,7 +87,7 @@ error_description 元素定义在章节 4.1.2.1, 章节 3.2.4, 和章节 5.3:
  error-description = 1*NQSCHAR
 ----
 
-[#_a_9_error_uri_syntax]
+[#error_uri-syntax]
 == A.9. "error_uri" 语法
 
 error_uri 元素定义在章节 4.1.2.1, 章节 3.2.4, 和 7.2:
@@ -91,6 +96,7 @@ error_uri 元素定义在章节 4.1.2.1, 章节 3.2.4, 和 7.2:
  error-uri         = URI-reference
 ----
 
+[[grant_type-syntax]]
 == A.10. "grant_type" 语法
 
 The grant_type 元素定义在章节 3.2.2:
@@ -101,6 +107,7 @@ The grant_type 元素定义在章节 3.2.2:
  name-char  = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
+[[code-syntax]]
 == A.11. "code" 语法
 
 code 元素定义在章节 4.1.3:
@@ -109,6 +116,7 @@ code 元素定义在章节 4.1.3:
  code       = 1*VSCHAR
 ----
 
+[[access_token-syntax]]
 == A.12. "access_token" 语法
 
 access_token 元素定义在章节 3.2.3:
@@ -117,6 +125,7 @@ access_token 元素定义在章节 3.2.3:
  access-token = 1*VSCHAR
 ----
 
+[[token_type-syntax]]
 == A.13. "token_type" 语法
 
 token_type 元素定义在章节 3.2.3, 和章节 6.1:
@@ -127,6 +136,7 @@ token_type 元素定义在章节 3.2.3, 和章节 6.1:
  name-char  = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
+[[expires_in-syntax]]
 == A.14. "expires_in" 语法
 
 expires_in 元素定义在章节 3.2.3:
@@ -135,6 +145,7 @@ expires_in 元素定义在章节 3.2.3:
  expires-in = 1*DIGIT
 ----
 
+[[refresh_token-syntax]]
 == A.15. "refresh_token" 语法
 
 refresh_token 元素定义在章节 3.2.3 和章节 4.3:
@@ -143,6 +154,7 @@ refresh_token 元素定义在章节 3.2.3 和章节 4.3:
  refresh-token = 1*VSCHAR
 ----
 
+[[endpoint-parameter-syntax]]
 == A.16. 端点参数语法
 
 新端点参数的语法定义在章节 6.2:
@@ -152,6 +164,7 @@ refresh_token 元素定义在章节 3.2.3 和章节 4.3:
  name-char  = "-" / "." / "_" / DIGIT / ALPHA
 ----
 
+[[code_verifier-syntax]]
 == A.17. "code_verifier" 语法
 
 code_verifier的ABNF如下。
@@ -163,6 +176,7 @@ ALPHA = %x41-5A / %x61-7A
 DIGIT = %x30-39
 ----
 
+[[code_challenge-syntax]]
 == A.18. "code_challenge" 语法
 
 code_challenge的ABNF如下。

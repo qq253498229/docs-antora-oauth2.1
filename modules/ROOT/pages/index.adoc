@@ -1,6 +1,6 @@
-=  The OAuth 2.1 Authorization Framework
+=  OAuth 2.1 授权框架
 
-include::header.adoc[]
+xref:header.adoc[header]
 
 == 摘要
 
@@ -10,9 +10,9 @@ OAuth 2.1 授权框架使应用程序能够获得对受保护资源的有限访�
 
 本说明在作为 RFC 发布之前应予删除。
 
-关于本文档的讨论在 OAuth 工作组邮件列表（oauth@ietf.org）上进行，该邮件列表的存档可在 [https://mailarchive.ietf.org/arch/browse/oauth/](https://mailarchive.ietf.org/arch/browse/oauth/) 查看。
+关于本文档的讨论在 OAuth 工作组邮件列表（oauth@ietf.org）上进行，该邮件列表的存档可在 https://mailarchive.ietf.org/arch/browse/oauth/ 查看。
 
-本草案的源代码和问题跟踪器可在 [https://github.com/oauth-wg/oauth-v2-1](https://github.com/oauth-wg/oauth-v2-1) 找到。
+本草案的源代码和问题跟踪器可在 https://github.com/oauth-wg/oauth-v2-1 找到。
 
 == 本备忘录状态
 
